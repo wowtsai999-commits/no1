@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="電錶操作模擬程式">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#070d19">
+<title>電錶操作模擬程式</title>
+<style>
+  :root {
+    --bg: #070d19;
+    --bg-card: #0c1526;
+    --bg-surface: #111c32;
+    --border: #1e2d4a;
+    --border-soft: #263654;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #10b981;
+    --accent-bright: #34d399;
+    --accent-dark: #059669;
+    --amber: #f59e0b;
+    --blue: #0ea5e9;
+    --nav-bg: #080d15;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    max-width: 100vw;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+    overflow: hidden;
+    overflow-x: clip;
+  }
+
+  /* ==================== 主程式工作台 ==================== */
+  #mainShell {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* 頂部自適應導覽列（已依需求縮小為 65%） */
+  .top-nav {
+    flex: 0 0 auto;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: max(4px, env(safe-area-inset-top));
+    padding-right: max(8px, env(safe-area-inset-right));
+    padding-bottom: 4px;
+    padding-left: max(8px, env(safe-area-inset-left));
+    background: var(--nav-bg);
+    border-bottom: 1px solid rgba(51, 65, 85, 0.55);
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  .top-nav::-webkit-scrollbar {
+    height: 3px;
+  }
+  .top-nav::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.3);
+    border-radius: 3px;
+  }
+
+  #moduleButtons {
+    display: flex;
+    align-items: center;
+    gap: clamp(3px, 0.65vw, 5px);
+    width: 100%;
+    min-width: max-content;
+  }
+
+  .module-btn {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 22px;
+    padding: clamp(3px, 0.52vw, 4.5px) clamp(6.5px, 1.04vw, 9.75px);
+    border-radius: 999px;
+    background: #182334;
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    color: #e2e8f0;
+    font-size: clamp(8.5px, 0.85vw, 9.5px);
+    font-weight: 700;
+    line-height: 1.15;
+    cursor: pointer;
+    white-space: nowrap;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+  }
+
+  .module-btn:hover {
+    color: #ffffff;
+    border-color: #3b527d;
+    background: #172642;
+  }
+
+  .module-btn:active {
+    transform: scale(0.97);
+  }
+
+  .module-btn.meter-btn {
+    border-color: rgba(14, 165, 233, 0.55);
+    color: #7dd3fc;
+  }
+
+  .module-btn.hioki-btn {
+    border-color: rgba(245, 158, 11, 0.55);
+    color: #fde68a;
+  }
+
+  .module-btn.active {
+    background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+    border-color: var(--accent-bright);
+    color: #ffffff;
+    box-shadow: 0 0 8px rgba(16, 185, 129, 0.35);
+  }
+
+  /* 內嵌檢視區（自動填滿剩餘高度與安全區域） */
+  .embed-viewport {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    background: var(--bg);
+    overflow: hidden;
+  }
+
+  .embed-frame {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+    background: var(--bg);
+  }
+
+  .embed-status-banner {
+    position: absolute;
+    left: 50%;
+    top: 14px;
+    transform: translateX(-50%);
+    z-index: 20;
+    width: min(92vw, 680px);
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.96);
+    border: 1px solid rgba(245, 158, 11, 0.65);
+    color: #fde68a;
+    font-size: clamp(12px, 1.5vw, 13.5px);
+    font-weight: 600;
+    line-height: 1.5;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    display: none;
+    text-align: center;
+  }
+
+  .embed-status-banner.show {
+    display: block;
+  }
+
+  .embed-status-banner code {
+    background: rgba(255, 255, 255, 0.08);
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: #ffffff;
+  }
+
+  /* 手機直向 / 窄螢幕：自動換行置中，維持 65% 精巧比例 */
+  @media (max-width: 640px) {
+    .top-nav {
+      overflow-x: visible;
+      padding-left: max(6px, env(safe-area-inset-left));
+      padding-right: max(6px, env(safe-area-inset-right));
+    }
+    #moduleButtons {
+      flex-wrap: wrap;
+      justify-content: center;
+      min-width: 0;
+      gap: 4px;
+    }
+    .module-btn {
+      flex: 0 1 auto;
+      min-width: 64px;
+      min-height: 24px;
+      font-size: 9px;
+      padding: 4px 7px;
+    }
+  }
+
+  /* 平板與小筆電 */
+  @media (min-width: 641px) and (max-width: 1024px) {
+    #moduleButtons {
+      justify-content: center;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .module-btn {
+      min-height: 23px;
+      font-size: 9px;
+      padding: 4px 8px;
+    }
+  }
+
+  /* 手機橫向矮螢幕：壓縮導覽列高度以最大化操作畫面 */
+  @media (max-height: 480px) and (orientation: landscape) {
+    .top-nav {
+      padding-top: max(3px, env(safe-area-inset-top));
+      padding-bottom: 3px;
+    }
+    #moduleButtons {
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      min-width: max-content;
+    }
+    .module-btn {
+      min-height: 20px;
+      padding: 3px 7px;
+      font-size: 8.5px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== 主程式工作台 ==================== -->
+<div id="mainShell">
+  <header class="top-nav" id="topNav" role="navigation" aria-label="電錶模擬器切換">
+    <div id="moduleButtons"></div>
+  </header>
+
+  <main class="embed-viewport" id="embedViewport" aria-label="內嵌檢視區">
+    <div class="embed-status-banner" id="embedBanner"></div>
+    <iframe
+      id="subProgramFrame"
+      class="embed-frame"
+      title="電錶副程式內嵌檢視區"
+      loading="eager"
+    ></iframe>
+  </main>
+</div>
+
+<script>
+(() => {
+  /**
+   * 電錶模組設定表（可依實際檔名增減或調整順序）
+   */
+  const MODULES = [
+    { id: "01", label: "01 3280-10F", file: "3280-10F.html", title: "HIOKI 3280-10F｜AC 電流鉤錶離線互動模擬器", isHioki: true },
+    { id: "02", label: "02 MT-3202", file: "MT-3202.html", title: "Pro'sKit MT-3202 真有效值交流鉤錶 — 互動模擬器", isMeter: true },
+    { id: "03", label: "03 MT-3209", file: "MT-3209.html", title: "Pro'sKit MT-3209 真有效值交直流鉤錶 — 互動模擬器", isMeter: true },
+    { id: "04", label: "04 MT-3102", file: "MT-3102.html", title: "Pro'sKit MT-3102 3 1/2 2A 迷你數位鉤錶 — 互動模擬器", isMeter: true },
+    { id: "05", label: "05 MT-1210", file: "MT-1210.html", title: "Pro'sKit MT-1210 3 1/2 位數位電錶 — 互動模擬器", isMeter: true }
+  ];
+
+  const topNav = document.getElementById("topNav");
+  const viewport = document.getElementById("embedViewport");
+  const moduleButtons = document.getElementById("moduleButtons");
+  const frame = document.getElementById("subProgramFrame");
+  const banner = document.getElementById("embedBanner");
+
+  let activeModuleId = "01"; // 預設載入 HIOKI 3280-10F
+
+  function hideBanner() {
+    banner.classList.remove("show");
+    banner.textContent = "";
+  }
+
+  function showBanner(msgHtml) {
+    banner.innerHTML = msgHtml;
+    banner.classList.add("show");
+  }
+
+  function renderModuleButtons() {
+    moduleButtons.innerHTML = "";
+    MODULES.forEach((mod) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className =
+        "module-btn" +
+        (mod.isMeter ? " meter-btn" : "") +
+        (mod.isHioki ? " hioki-btn" : "") +
+        (mod.id === activeModuleId ? " active" : "");
+      btn.textContent = mod.label;
+      btn.dataset.moduleId = mod.id;
+      btn.title = mod.title;
+      btn.setAttribute("aria-pressed", mod.id === activeModuleId ? "true" : "false");
+      btn.addEventListener("click", () => selectModule(mod.id));
+      moduleButtons.appendChild(btn);
+    });
+  }
+
+  function selectModule(moduleId, forceReload = false) {
+    const mod = MODULES.find((m) => m.id === moduleId) || MODULES[0];
+    activeModuleId = mod.id;
+    renderModuleButtons();
+    hideBanner();
+
+    const currentSrc = frame.getAttribute("src") || "";
+    if (forceReload || currentSrc !== mod.file) {
+      frame.setAttribute("src", mod.file);
+    }
+    document.title = `${mod.label}｜電錶操作模擬程式`;
+    syncResponsiveLayout();
+  }
+
+  frame.addEventListener("error", () => {
+    const mod = MODULES.find((m) => m.id === activeModuleId) || MODULES[0];
+    showBanner(
+      `無法載入內嵌副程式 <code>${mod.file}</code>。請確認本檔案與 <code>3280-10F.html</code>、<code>MT-3202.html</code>、<code>MT-3209.html</code>、<code>MT-3102.html</code>、<code>MT-1210.html</code> 位於同一資料夾。`
+    );
+  });
+
+  function syncResponsiveLayout() {
+    const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    const navH = topNav ? topNav.offsetHeight : 0;
+    const avail = Math.max(240, Math.floor(vh - navH));
+    document.getElementById("mainShell").style.height = `${Math.floor(vh)}px`;
+    viewport.style.height = `${avail}px`;
+  }
+
+  window.addEventListener("resize", syncResponsiveLayout, { passive: true });
+  window.addEventListener("orientationchange", () => setTimeout(syncResponsiveLayout, 150), { passive: true });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", syncResponsiveLayout, { passive: true });
+    window.visualViewport.addEventListener("scroll", syncResponsiveLayout, { passive: true });
+  }
+
+  renderModuleButtons();
+  selectModule(activeModuleId, false);
+  syncResponsiveLayout();
+})();
+</script>
+</body>
+</html>

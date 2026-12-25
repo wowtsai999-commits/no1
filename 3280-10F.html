@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0b1120" />
+  <title>HIOKI 3280-10F｜AC 電流鉤錶離線互動模擬器 (v9.1 檔位高亮修正版)</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #0f172a;
+      --border: #1e293b;
+      --border-2: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --amber: #f59e0b;
+      --amber-2: #fbbf24;
+      --sky: #38bdf8;
+      --emerald: #34d399;
+      --red: #ef4444;
+      --pad-x: clamp(10px, 2.5vw, 24px);
+      --gap: clamp(10px, 1.8vw, 20px);
+      --radius: clamp(12px, 1.5vw, 18px);
+      --fs-title: clamp(15px, 1.5vw + 10px, 20px);
+      --fs-h2: clamp(13.5px, 0.8vw + 10px, 16px);
+      --fs-body: clamp(12px, 0.5vw + 10px, 14px);
+      --fs-btn: clamp(11.5px, 0.45vw + 9.5px, 13px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      user-select: none;
+      -webkit-user-select: none;
+      overflow-x: hidden;
+      min-height: 100dvh;
+    }
+
+    .lcd-font {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.96);
+      border-bottom: 1px solid var(--border);
+      padding: 10px var(--pad-x);
+      padding-top: calc(10px + env(safe-area-inset-top));
+      backdrop-filter: blur(8px);
+    }
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 260px;
+    }
+    .brand-badge {
+      background: var(--amber);
+      color: #090d16;
+      font-weight: 900;
+      font-size: var(--fs-btn);
+      padding: 4px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.06em;
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: var(--fs-title);
+      font-weight: 800;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tool-btn {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid var(--border-2);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: var(--fs-btn);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      touch-action: manipulation;
+      min-height: 36px;
+    }
+    .tool-btn:active { transform: scale(0.97); }
+    .tool-btn.sky { color: var(--sky); }
+    .tool-btn.emerald { color: var(--emerald); }
+    .tool-btn.amber { color: var(--amber-2); }
+    .tool-btn.purple { color: #c4b5fd; }
+
+    main {
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: var(--gap) var(--pad-x);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--gap);
+    }
+    body.layout-split main {
+      grid-template-columns: minmax(290px, 5fr) minmax(0, 7fr);
+      align-items: start;
+    }
+    body.layout-compact main {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 680px;
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: clamp(12px, 1.5vw, 18px);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+      min-width: 0;
+    }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 9px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: var(--fs-h2);
+      font-weight: 700;
+      margin: 0;
+    }
+    .step-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      background: var(--amber);
+      color: #090d16;
+      flex-shrink: 0;
+    }
+    .step-dot.sky { background: var(--sky); }
+    .hint { font-size: 11px; color: var(--muted); }
+
+    .meter-wrap {
+      width: 100%;
+      max-width: var(--meter-max-w, 360px);
+      margin: 0 auto;
+      display: flex;
+      justify-content: center;
+    }
+    .meter-wrap svg {
+      width: 100%;
+      max-height: var(--meter-max-h, 760px);
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.65));
+      touch-action: manipulation;
+    }
+
+    .lcd-bg { fill: #9db099; transition: fill 0.25s ease; }
+    .lcd-bg.backlight { fill: #7dd3fc; }
+    .lcd-bg.off { fill: #7a8877; }
+
+    .rotary-dial-group {
+      transform-origin: 190px 555px;
+      transition: transform 0.28s cubic-bezier(0.34, 1.35, 0.64, 1);
+      cursor: pointer;
+    }
+    .jaw-left {
+      transform-origin: 132px 175px;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .jaw-right {
+      transform-origin: 248px 175px;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .lever-btn, .meter-btn, .dial-label-group { cursor: pointer; }
+    .meter-btn:active { transform: translateY(1.5px); }
+
+    .quick-grid {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .quick-btn {
+      padding: 9px 4px;
+      min-height: 38px;
+      border-radius: 8px;
+      font-size: var(--fs-btn);
+      font-weight: 800;
+      border: 1px solid var(--border-2);
+      background: #1e293b;
+      color: var(--text);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .quick-btn[data-mode="OFF"] { background: rgba(127, 29, 29, 0.45); color: #fca5a5; border-color: rgba(185, 28, 28, 0.6); }
+    .quick-btn[data-mode="ACA"] { color: var(--amber-2); }
+    .quick-btn[data-mode="ACV"], .quick-btn[data-mode="DCV"] { color: var(--sky); }
+    .quick-btn[data-mode="OHM_CONT"] { color: var(--emerald); }
+    .quick-btn.active { outline: 2px solid var(--amber-2); background: #334155; }
+
+    .right-col { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: var(--amber-2);
+      border: 1px solid var(--border-2);
+    }
+
+    .banner {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 13px;
+      border-radius: 14px;
+      background: #0f172a;
+      border: 1px solid var(--border-2);
+    }
+    .banner.danger {
+      background: rgba(127, 29, 29, 0.55);
+      border-color: rgba(239, 68, 68, 0.85);
+    }
+    .banner-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .banner h3 { margin: 0; font-size: var(--fs-h2); font-weight: 700; }
+    .banner p { margin: 4px 0 0; font-size: var(--fs-body); color: #cbd5e1; line-height: 1.5; }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+    }
+    .control-box {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      min-width: 0;
+    }
+    .ohm-unit-group {
+      display: inline-flex;
+      gap: 4px;
+      margin-left: auto;
+    }
+    .ohm-unit-btn {
+      background: #0f172a;
+      color: #cbd5e1;
+      border: 1px solid var(--border-2);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      line-height: 1.3;
+    }
+    .ohm-unit-btn.active {
+      background: rgba(52, 211, 153, 0.2);
+      color: var(--emerald);
+      border-color: var(--emerald);
+    }
+    .control-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .control-row { display: flex; align-items: center; gap: 8px; }
+    .control-row input[type="range"] { flex: 1; min-width: 70px; accent-color: var(--amber); cursor: pointer; }
+    .control-row input[type="number"] {
+      width: 68px;
+      background: #0f172a;
+      border: 1px solid var(--border-2);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 5px 6px;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .action-btn {
+      padding: 9px 14px;
+      min-height: 38px;
+      border-radius: 12px;
+      font-size: var(--fs-btn);
+      font-weight: 700;
+      border: 1px solid var(--border-2);
+      background: #1e293b;
+      color: var(--text);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .action-btn.clamp-active { background: var(--amber); color: #090d16; border-color: var(--amber-2); }
+    .action-btn.probe-active { background: var(--sky); color: #090d16; border-color: #7dd3fc; }
+
+    .diagram-box {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      align-items: center;
+    }
+    .spec-card {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      min-width: 0;
+    }
+    .spec-card .kicker { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .spec-card .name { font-size: 15px; font-weight: 800; margin-top: 4px; }
+    .spec-card .spec { font-size: 11.5px; color: var(--amber-2); margin-top: 4px; word-break: break-word; }
+    .spec-card .note { font-size: 12px; color: #cbd5e1; margin-top: 8px; line-height: 1.45; }
+    .spec-card .conn { font-size: 11px; font-weight: 700; color: var(--emerald); margin-top: 8px; }
+
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 8px;
+    }
+    .sc-btn {
+      text-align: left;
+      padding: 10px;
+      min-height: 62px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #020617;
+      color: var(--text);
+      cursor: pointer;
+      touch-action: manipulation;
+      min-width: 0;
+    }
+    .sc-btn.active { border-color: var(--amber-2); background: rgba(120, 53, 15, 0.35); }
+    .sc-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .sc-cat { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: #1e293b; color: #cbd5e1; }
+    .sc-badge { font-size: 11px; font-weight: 700; color: var(--amber-2); }
+    .sc-title { font-size: 12px; font-weight: 700; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    @keyframes wireFlow {
+      0% { stroke-dashoffset: 0; }
+      100% { stroke-dashoffset: -24; }
+    }
+    .wire-flow { stroke-dasharray: 6 6; animation: wireFlow 0.75s linear infinite; }
+
+    footer {
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto calc(20px + env(safe-area-inset-bottom));
+      padding: 0 var(--pad-x);
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header id="appHeader">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">HIOKI</div>
+        <div>
+          <h1>HIOKI 3280-10F｜AC 電流鉤錶離線模擬器</h1>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button id="btnBacklight" class="tool-btn sky" onclick="toggleBacklight()">💡 照明</button>
+        <button id="btnSound" class="tool-btn emerald" onclick="toggleSound()">🔊 蜂鳴：開</button>
+        <button id="btnManualRange" class="tool-btn amber" onclick="toggleManualRange()">📏 <span id="rangeModeText">AUTO</span></button>
+        <button id="btnAps" class="tool-btn purple" onclick="toggleApsDisable()">⏱️ <span id="apsText">APS 30分</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="appMain">
+    <section id="meterCard" class="card">
+      <div class="card-head">
+        <h2 class="card-title"><span class="step-dot">1</span> 3280-10F 操作介面</h2>
+        <span class="hint">依附圖校準・點選檔位或撥桿</span>
+      </div>
+
+      <div class="meter-wrap" id="meterWrap">
+        <svg id="hiokiSvg" viewBox="0 0 380 760" role="img" aria-label="HIOKI 3280-10F AC 電流鉤錶模擬器">
+          <defs>
+            <linearGradient id="orangeJawGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fbbf24" />
+              <stop offset="50%" stop-color="#f59e0b" />
+              <stop offset="100%" stop-color="#d97706" />
+            </linearGradient>
+            <linearGradient id="darkBodyGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#0a1220" />
+              <stop offset="50%" stop-color="#111d32" />
+              <stop offset="100%" stop-color="#070d17" />
+            </linearGradient>
+            <radialGradient id="blueDialGrad" cx="38%" cy="32%" r="68%">
+              <stop offset="0%" stop-color="#3b82f6" />
+              <stop offset="60%" stop-color="#1d4ed8" />
+              <stop offset="100%" stop-color="#1e3a8a" />
+            </radialGradient>
+          </defs>
+
+          <!-- 橘色勾鉗（依附圖內側圓弧與三角形指示） -->
+          <g id="jawLeft" class="jaw-left">
+            <path d="M 146 190 L 103 190 C 96 124, 113 44, 148 18 C 162 8, 176 5, 189 5 L 189 45 C 173 45, 159 56, 150 79 C 138 112, 138 152, 150 184 Z" fill="url(#orangeJawGrad)" stroke="#b45309" stroke-width="2" />
+            <polygon points="108,144 120,138 120,150" fill="#92400e" opacity="0.78" />
+          </g>
+          <g id="jawRight" class="jaw-right">
+            <path d="M 234 190 L 277 190 C 284 124, 267 44, 232 18 C 218 8, 204 5, 191 5 L 191 45 C 207 45, 221 56, 230 79 C 242 112, 242 152, 230 184 Z" fill="url(#orangeJawGrad)" stroke="#b45309" stroke-width="2" />
+            <polygon points="272,144 260,138 260,150" fill="#92400e" opacity="0.78" />
+          </g>
+
+          <!-- 夾入單芯導線視覺 -->
+          <g id="clampedWireVisual" style="display: none;">
+            <circle cx="190" cy="112" r="18" fill="#f59e0b" stroke="#78350f" stroke-width="2.5" />
+            <circle cx="190" cy="112" r="8" fill="#fef3c7" />
+            <rect x="145" y="136" width="90" height="18" rx="4" fill="#0f172a" stroke="#fbbf24" stroke-width="1.2" />
+            <text x="190" y="148" text-anchor="middle" fill="#fbbf24" font-size="9.2" font-weight="bold">單芯導線已夾入</text>
+          </g>
+
+          <!-- 左右橘色撥桿 -->
+          <g class="lever-btn" onclick="toggleClampJaws()">
+            <rect x="74" y="275" width="22" height="105" rx="6" fill="url(#orangeJawGrad)" stroke="#b45309" stroke-width="2" />
+            <line x1="78" y1="298" x2="92" y2="298" stroke="#92400e" stroke-width="2.2" />
+            <line x1="78" y1="319" x2="92" y2="319" stroke="#92400e" stroke-width="2.2" />
+            <line x1="78" y1="340" x2="92" y2="340" stroke="#92400e" stroke-width="2.2" />
+            <line x1="78" y1="361" x2="92" y2="361" stroke="#92400e" stroke-width="2.2" />
+          </g>
+          <g class="lever-btn" onclick="toggleClampJaws()">
+            <rect x="284" y="275" width="22" height="105" rx="6" fill="url(#orangeJawGrad)" stroke="#b45309" stroke-width="2" />
+            <line x1="288" y1="298" x2="302" y2="298" stroke="#92400e" stroke-width="2.2" />
+            <line x1="288" y1="319" x2="302" y2="319" stroke="#92400e" stroke-width="2.2" />
+            <line x1="288" y1="340" x2="302" y2="340" stroke="#92400e" stroke-width="2.2" />
+            <line x1="288" y1="361" x2="302" y2="361" stroke="#92400e" stroke-width="2.2" />
+          </g>
+
+          <!-- 主機外殼 -->
+          <path d="M 96 186 L 284 186 L 288 245 L 292 678 C 292 714, 260 736, 190 736 C 120 736, 88 714, 88 678 L 92 245 Z" fill="url(#darkBodyGrad)" stroke="#020617" stroke-width="2.5" />
+
+          <text x="128" y="214" text-anchor="middle" fill="#f1f5f9" font-size="11.5" font-weight="900">A ~1000A</text>
+          <text x="256" y="214" text-anchor="middle" fill="#f1f5f9" font-size="8.8" font-weight="900">CAT IV 300V</text>
+          <text x="256" y="225" text-anchor="middle" fill="#f1f5f9" font-size="8.8" font-weight="900">CAT III 600V</text>
+
+          <line x1="94" y1="240" x2="286" y2="240" stroke="#334155" stroke-width="2" />
+          <line x1="94" y1="248" x2="286" y2="248" stroke="#334155" stroke-width="2" />
+
+          <text x="190" y="274" text-anchor="middle" fill="#f8fafc" font-size="18.5" font-weight="900" letter-spacing="2.4">HIOKI</text>
+          <text x="190" y="294" text-anchor="middle" fill="#f1f5f9" font-size="13.5" font-weight="900" letter-spacing="2.5">3280-10F</text>
+          <text x="190" y="317" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="800" letter-spacing="1.4">AC CLAMP METER</text>
+
+          <!-- LCD 面板（依附圖四角標示對齊） -->
+          <rect x="108" y="328" width="164" height="84" rx="9" fill="#090d16" stroke="#334155" stroke-width="2.2" />
+          <rect id="lcdRect" x="113" y="333" width="154" height="74" rx="6" class="lcd-bg" />
+
+          <g id="lcdContent">
+            <text id="indAuto" x="121" y="346" fill="#131d14" font-size="8.5" font-weight="900">AUTO</text>
+            <text id="indHold" x="155" y="346" fill="#991b1b" font-size="8.5" font-weight="900" opacity="0">HOLD</text>
+            <text id="indAps" x="190" y="346" fill="#1e3a8a" font-size="8.5" font-weight="900" opacity="0">APS-OFF</text>
+            <text id="indBeep" x="234" y="346" fill="#131d14" font-size="8.5" font-weight="900" opacity="0">)))</text>
+            <text id="indRange" x="261" y="346" text-anchor="end" fill="#131d14" font-size="8.5" font-weight="900">AUTO</text>
+
+            <text id="lcdWave" x="123" y="384" fill="#131d14" font-size="18" font-weight="900" class="lcd-font"></text>
+            <text id="lcdReadout" x="236" y="386" text-anchor="end" fill="#131d14" font-size="30" font-weight="900" class="lcd-font">OF</text>
+            <text id="lcdUnit" x="261" y="384" text-anchor="end" fill="#131d14" font-size="12" font-weight="900" class="lcd-font">MΩ</text>
+
+            <text x="121" y="401" fill="#131d14" font-size="7.8" font-weight="900" opacity="0.82">MAX 4199</text>
+            <text id="lcdSubMode" x="261" y="401" text-anchor="end" fill="#131d14" font-size="7.8" font-weight="900" opacity="0.88">OHM</text>
+          </g>
+
+          <!-- 按鍵標示（依附圖：Ω↔))) / ~A↔💡 與 HOLD） -->
+          <g class="meter-btn" onclick="pressBlueKey()">
+            <text x="138" y="432" text-anchor="middle" fill="#f1f5f9" font-size="8.2" font-weight="900">Ω↔))) / ~A↔💡</text>
+            <rect x="116" y="442" width="44" height="22" rx="10" fill="#3b82f6" stroke="#1d4ed8" stroke-width="1.8" />
+          </g>
+          <g class="meter-btn" onclick="pressHold()">
+            <text x="242" y="432" text-anchor="middle" fill="#facc15" font-size="9.5" font-weight="900">HOLD</text>
+            <rect x="220" y="442" width="44" height="22" rx="10" fill="#eab308" stroke="#a16207" stroke-width="1.8" />
+          </g>
+
+          <!-- 檔位標籤（依附圖放射排列） -->
+          <g class="dial-label-group" onclick="setDialMode('OFF')">
+            <rect id="pill-OFF" x="76" y="514" width="42" height="20" rx="4" fill="transparent" stroke="transparent" />
+            <text x="97" y="528" text-anchor="middle" fill="#f8fafc" font-size="11.5" font-weight="900">OFF</text>
+          </g>
+          <g class="dial-label-group" onclick="setDialMode('ACA')">
+            <rect id="pill-ACA" x="72" y="476" width="84" height="20" rx="4" fill="transparent" stroke="transparent" />
+            <text x="114" y="490" text-anchor="middle" fill="#f8fafc" font-size="10.8" font-weight="900">~A/Flexible</text>
+          </g>
+          <g class="dial-label-group" onclick="setDialMode('ACV')">
+            <rect id="pill-ACV" x="172" y="458" width="36" height="20" rx="4" fill="transparent" stroke="transparent" />
+            <text x="190" y="472" text-anchor="middle" fill="#f8fafc" font-size="12.5" font-weight="900">~V</text>
+          </g>
+          <g class="dial-label-group" onclick="setDialMode('DCV')">
+            <rect id="pill-DCV" x="242" y="476" width="40" height="20" rx="4" fill="transparent" stroke="transparent" />
+            <text x="262" y="490" text-anchor="middle" fill="#f8fafc" font-size="12.5" font-weight="900">⎓V</text>
+          </g>
+          <g class="dial-label-group" onclick="setDialMode('OHM_CONT')">
+            <rect id="pill-OHM_CONT" x="258" y="514" width="60" height="22" rx="5" fill="transparent" stroke="transparent" stroke-width="0" />
+            <text x="288" y="529" text-anchor="middle" fill="#f8fafc" font-size="11.2" font-weight="900">Ω/)))</text>
+          </g>
+
+          <!-- 藍色旋轉開關 -->
+          <g id="rotaryDial" class="rotary-dial-group" onclick="cycleDial()">
+            <circle cx="190" cy="555" r="59" fill="url(#blueDialGrad)" stroke="#1e3a8a" stroke-width="2.5" />
+            <circle cx="190" cy="555" r="52" fill="none" stroke="#93c5fd" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.78" />
+            <circle cx="190" cy="507" r="5.5" fill="#e0f2fe" stroke="#1e3a8a" stroke-width="1.5" />
+            <text x="190" y="562" text-anchor="middle" fill="#eff6ff" font-size="11.5" font-weight="900" opacity="0.95">3280-10F</text>
+          </g>
+
+          <!-- 底部端子 -->
+          <text x="128" y="655" text-anchor="middle" fill="#e2e8f0" font-size="8.8" font-weight="900">DROP PROOF</text>
+          <text x="256" y="655" text-anchor="middle" fill="#e2e8f0" font-size="8.8" font-weight="900">CAT III 300V / CAT II 600V</text>
+
+          <g transform="translate(152, 695)">
+            <rect x="-26" y="-12" width="52" height="24" rx="5" fill="#1e293b" stroke="#64748b" stroke-width="1.6" />
+            <text x="0" y="4" text-anchor="middle" fill="#f8fafc" font-size="10.8" font-weight="900">COM</text>
+            <g id="blackPlug" style="display: none;">
+              <rect x="-6" y="10" width="12" height="24" rx="3" fill="#0f172a" stroke="#94a3b8" stroke-width="1.6" />
+            </g>
+          </g>
+          <g transform="translate(228, 695)">
+            <rect x="-26" y="-12" width="52" height="24" rx="5" fill="#1e293b" stroke="#dc2626" stroke-width="1.6" />
+            <text x="0" y="4" text-anchor="middle" fill="#fca5a5" font-size="10.8" font-weight="900">VΩ</text>
+            <g id="redPlug" style="display: none;">
+              <rect x="-6" y="10" width="12" height="24" rx="3" fill="#dc2626" stroke="#fca5a5" stroke-width="1.6" />
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <div class="quick-grid">
+        <button onclick="setDialMode('OFF')" data-mode="OFF" class="quick-btn">OFF</button>
+        <button onclick="setDialMode('ACA')" data-mode="ACA" class="quick-btn">~A</button>
+        <button onclick="setDialMode('ACV')" data-mode="ACV" class="quick-btn">~V</button>
+        <button onclick="setDialMode('DCV')" data-mode="DCV" class="quick-btn">⎓V</button>
+        <button onclick="setDialMode('OHM_CONT')" data-mode="OHM_CONT" class="quick-btn">Ω/)))</button>
+      </div>
+    </section>
+
+    <section class="right-col">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title"><span class="step-dot sky">2</span> 互動待測物與操作情境</h2>
+          <span id="rangeBadge" class="badge">AUTO 量程</span>
+        </div>
+
+        <div id="statusBanner" class="banner">
+          <div id="statusIcon" class="banner-icon">📟</div>
+          <div>
+            <h3 id="statusTitle">目前檔位：Ω/))) 電阻與導通檢查</h3>
+            <p id="statusDesc">規格書自動量程：420.0Ω / 4.200KΩ / 42.00KΩ / 420.0KΩ / 4.200MΩ / 42.00MΩ（超限 OL）；導通蜂鳴 50Ω±40Ω 以下。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3 class="card-title">🎛️ 待測物數值微調</h3>
+          <button class="tool-btn" onclick="resetCustomValues()">↺ 恢復預設</button>
+        </div>
+        <div class="controls-grid">
+          <div class="control-box">
+            <div class="control-label-row">
+              <span class="control-label" style="color:var(--amber-2);margin-bottom:0">🧲 交流電流 (A AC)</span>
+              <span id="acaRangeBadge" class="badge" style="padding:1px 7px;font-size:10px">0-10A (0.01)</span>
+            </div>
+            <div class="control-row">
+              <input id="sliderAca" type="range" min="0" max="1000" step="1" value="0" oninput="onAcaSliderInput(this.value)" />
+              <input id="inputAca" type="number" min="0" max="4200" step="0.01" value="0" onchange="onAcaNumberInput(this.value)" />
+            </div>
+          </div>
+          <div class="control-box">
+            <div class="control-label" style="color:var(--sky)">⚡ AC / DC 電壓 (V)</div>
+            <div class="control-row">
+              <input id="sliderVolt" type="range" min="0" max="650" step="0.5" value="0" oninput="onParamChange('volt', this.value)" />
+              <input id="inputVolt" type="number" min="0" max="1000" step="0.1" value="0" onchange="onParamChange('volt', this.value)" />
+            </div>
+          </div>
+          <div class="control-box">
+            <div class="control-label-row">
+              <span id="ohmLabelText" class="control-label" style="color:var(--emerald);margin-bottom:0">Ω 電阻 (AUTO)</span>
+              <div class="ohm-unit-group" role="group" aria-label="電阻單位">
+                <button type="button" id="ohmUnitBtn-OHM" class="ohm-unit-btn active" onclick="setOhmUnit('OHM')">Ω</button>
+                <button type="button" id="ohmUnitBtn-K" class="ohm-unit-btn" onclick="setOhmUnit('K')">KΩ</button>
+                <button type="button" id="ohmUnitBtn-M" class="ohm-unit-btn" onclick="setOhmUnit('M')">MΩ</button>
+              </div>
+            </div>
+            <div class="control-row">
+              <input id="sliderOhm" type="range" min="0" max="500" step="0.1" value="0.4" oninput="onOhmUnitInput(this.value)" />
+              <input id="inputOhm" type="number" min="0" max="99999999" step="0.1" value="0.4" onchange="onOhmUnitInput(this.value)" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3 class="card-title">⚡ 勾鉗夾持與測試線控制</h3>
+        </div>
+        <div class="btn-row">
+          <button id="btnClampAction" class="action-btn" onclick="toggleClampWire()">🤏 <span id="clampBtnText">夾入單芯導線 (~A)</span></button>
+          <button id="btnProbeAction" class="action-btn" onclick="toggleProbes()">🥢 <span id="probeBtnText">接觸測試線 (V/Ω/)))</span></button>
+        </div>
+
+        <div class="diagram-box">
+          <div class="spec-card">
+            <div class="kicker">目前選定待測物</div>
+            <div id="scenarioTitle" class="name">保險絲導通</div>
+            <div id="scenarioSpec" class="spec lcd-font">電流 0A AC ｜ 電壓 0V ｜ 電阻 0.4Ω</div>
+            <div id="scenarioNote" class="note">切至 Ω/))) 並確認蜂鳴模式，接觸後鳴叫。</div>
+            <div id="connectionStateText" class="conn">目前狀態：未接觸待測物</div>
+          </div>
+
+          <svg viewBox="0 0 320 105" style="width:100%;height:auto">
+            <rect x="10" y="18" width="88" height="68" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+            <text x="54" y="46" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="bold">待測負載</text>
+            <text id="svgLoadBadge" x="54" y="64" text-anchor="middle" fill="#fbbf24" font-size="9.5" font-weight="bold">0.4 Ω 鳴叫</text>
+
+            <path d="M 98 34 L 222 34" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" />
+            <path id="svgWireFlow" d="M 98 34 L 222 34" stroke="#fef08a" stroke-width="2" class="wire-flow" style="display:none" />
+            <text x="160" y="22" text-anchor="middle" fill="#fbbf24" font-size="8.5" font-weight="bold">單芯載流導線</text>
+
+            <g id="svgClampRing" opacity="0.2">
+              <ellipse cx="160" cy="34" rx="12" ry="18" fill="none" stroke="#f59e0b" stroke-width="3.5" />
+              <text x="160" y="63" text-anchor="middle" fill="#fbbf24" font-size="8.5" font-weight="bold">勾鉗已夾住</text>
+            </g>
+            <g id="svgProbesVisual" opacity="0.2">
+              <circle cx="242" cy="68" r="6" fill="#ef4444" />
+              <circle cx="262" cy="68" r="6" fill="#1f2937" stroke="#9ca3af" stroke-width="1.5" />
+              <text x="252" y="88" text-anchor="middle" fill="#38bdf8" font-size="8.5" font-weight="bold">測試線已接觸</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3 class="card-title">🧪 8 種電工實務情境</h3>
+        </div>
+        <div id="scenarioGrid" class="scenario-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function applyAutoLayout() {
+      const vw = Math.max(280, window.innerWidth || document.documentElement.clientWidth || 360);
+      const vh = Math.max(320, window.innerHeight || document.documentElement.clientHeight || 720);
+      const isLandscape = vw > vh;
+      const header = document.getElementById('appHeader');
+      const headerH = header ? header.offsetHeight : 64;
+      const availH = Math.max(300, vh - headerH - 120);
+
+      document.body.classList.remove('layout-split', 'layout-compact');
+      let modeName = '直向自適應';
+
+      if (vw >= 1024) {
+        document.body.classList.add('layout-split');
+        modeName = '桌機雙欄自適應';
+      } else if (isLandscape && vw >= 640 && vh <= 680) {
+        document.body.classList.add('layout-split');
+        modeName = '橫向雙欄自適應';
+      } else {
+        document.body.classList.add('layout-compact');
+        modeName = vw < 480 ? '窄螢幕單欄自適應' : '直向單欄自適應';
+      }
+
+      const isSplit = document.body.classList.contains('layout-split');
+      const cardPad = vw < 420 ? 24 : 44;
+      const availSplitH = Math.max(360, vh - headerH - 36);
+      const maxByHeight = isSplit
+        ? Math.floor((availSplitH - 96) / 2)
+        : Math.floor(availH * 0.64);
+      const maxByWidth = isSplit
+        ? Math.floor((vw - 72) * 0.36)
+        : Math.min(440, vw - cardPad);
+      const meterMaxW = Math.max(210, Math.min(isSplit ? 460 : 410, maxByHeight, maxByWidth));
+
+      const gapPx = vw >= 1400 ? 18 : (vw >= 768 ? 14 : 10);
+      const padXPx = vw >= 1400 ? 24 : (vw >= 768 ? 16 : 10);
+      document.documentElement.style.setProperty('--gap', gapPx + 'px');
+      document.documentElement.style.setProperty('--pad-x', padXPx + 'px');
+      document.documentElement.style.setProperty('--meter-max-w', meterMaxW + 'px');
+      document.documentElement.style.setProperty('--meter-max-h', Math.round(meterMaxW * 2) + 'px');
+
+      const quickGrid = document.querySelector('.quick-grid');
+      if (quickGrid) {
+        quickGrid.style.gridTemplateColumns = vw < 350 ? 'repeat(3, minmax(0, 1fr))' : 'repeat(5, minmax(0, 1fr))';
+      }
+
+    }
+
+    const DIAL_MODES = [
+      { id: 'OFF', name: 'OFF 關機', angle: -56, desc: '電源關閉。切換至任一量測檔位即可恢復（30 分鐘無操作自動進入 APS 節能）。' },
+      { id: 'ACA', name: '~A/Flexible 交流電流', angle: -28, desc: '交流電流鉗測（<10A 小數2位、10.1A～200.0A 小數1位、201A以上無小數；檔位 42.00A / 420.0A / 1000A）。' },
+      { id: 'ACV', name: '~V 交流電壓', angle: 0, desc: '交流電壓量測（4.200V / 42.00V / 420.0V / 600V，最大輸入 600V）。' },
+      { id: 'DCV', name: '⎓V 直流電壓', angle: 28, desc: '直流電壓量測（420.0mV / 4.200V / 42.00V / 420.0V / 600V）。' },
+      { id: 'OHM_CONT', name: 'Ω/))) 電阻與導通檢查', angle: 56, desc: '規格書自動量程：420.0Ω / 4.200KΩ / 42.00KΩ / 420.0KΩ / 4.200MΩ / 42.00MΩ（超限 OL）；導通蜂鳴 50Ω±40Ω 以下。' }
+    ];
+
+    const SCENARIOS = [
+      { id: 'fuse_cont', title: '保險絲導通', badge: '0.4 Ω 鳴叫', category: '導通測試', note: '切至 Ω/))) 並確認蜂鳴模式，接觸後鳴叫。', acv: 0, dcv: 0, aca: 0, ohm: 0.4, highVoltage: false, conn: 'probe' },
+      { id: 'ac_outlet', title: '家用 110V 市電', badge: '110.4V AC', category: '交流電壓', note: '切至 ~V 並接觸測試線量測。', acv: 110.4, dcv: 0, aca: 0, ohm: 100000, highVoltage: true, conn: 'probe' },
+      { id: 'car_bat', title: '汽車 12V 電瓶', badge: '12.68V DC', category: '直流電壓', note: '切至 ⎓V 並接觸測試線量測。', acv: 0, dcv: 12.68, aca: 0, ohm: 100000, highVoltage: false, conn: 'probe' },
+      { id: 'compressor', title: '空調火線 18.5A', badge: '18.5A AC', category: '交流電流', note: '切至 ~A 並夾入單芯導線量測。', acv: 220, dcv: 0, aca: 18.5, ohm: 100000, highVoltage: true, conn: 'clamp' },
+      { id: 'feeder_580a', title: '主幹線 580A', badge: '580A AC', category: '大電流', note: '超過 420.0A 檔位時顯示 OF，1000A 檔顯示 580。', acv: 220, dcv: 0, aca: 580, ohm: 100000, highVoltage: true, conn: 'clamp' },
+      { id: 'over_1000a', title: '過載 1250A', badge: '1250A OF', category: '過載測試', note: '超過 3280-10F 勾鉗上限時顯示 OF（溢出）。', acv: 220, dcv: 0, aca: 1250, ohm: 100000, highVoltage: true, conn: 'clamp' },
+      { id: 'resistor_4k7', title: '電阻 4.7kΩ', badge: '4.69 kΩ', category: '電阻量測', note: '切至 Ω/))) 並接觸測試線量測。', acv: 0, dcv: 0, aca: 0, ohm: 4694, highVoltage: false, conn: 'probe' },
+      { id: 'solar_dc', title: '直流光伏 48V', badge: '48.2V DC', category: '直流電壓', note: '切至 ⎓V 量測；3280-10F 無法以勾鉗測 DC 電流。', acv: 0, dcv: 48.2, aca: 0, ohm: 100000, highVoltage: false, conn: 'probe' }
+    ];
+
+    const state = {
+      dialIndex: 4, // 預設 OHM_CONT，貼近附圖狀態
+      ohmSubMode: 'CONT',
+      manualRange: false,
+      manualRangeIdx: 0,
+      apsDisabled: false,
+      jawOpen: false,
+      wireClamped: false,
+      probesConnected: false,
+      holdActive: false,
+      heldResult: null,
+      backlight: false,
+      soundEnabled: true,
+      scenarioId: 'fuse_cont',
+      values: { aca: 0, volt: 0, ohm: 0.4, modified: false },
+      ohmUnit: 'OHM'
+    };
+
+    let audioCtx = null;
+    let lastBeep = 0;
+
+    function ensureAudioContext() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playBeep(freq = 2650, dur = 0.22, vol = 0.14) {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      } catch (e) {}
+    }
+
+    function setDialMode(id) {
+      ensureAudioContext();
+      const idx = DIAL_MODES.findIndex(m => m.id === id);
+      if (idx === -1) return;
+      if (state.dialIndex !== idx) playBeep(1800, 0.04, 0.08);
+      state.dialIndex = idx;
+      state.holdActive = false;
+      state.heldResult = null;
+      state.manualRange = false;
+      state.manualRangeIdx = 0;
+
+      const isProbe = ['ACV', 'DCV', 'OHM_CONT'].includes(id);
+      document.getElementById('redPlug').style.display = isProbe ? 'block' : 'none';
+      document.getElementById('blackPlug').style.display = isProbe ? 'block' : 'none';
+      if (id === 'OFF') {
+        state.wireClamped = false;
+        state.probesConnected = false;
+        state.jawOpen = false;
+      }
+      updateUI();
+    }
+
+    function cycleDial() { setDialMode((state.dialIndex + 1) % DIAL_MODES.length); }
+
+    function pressBlueKey() {
+      ensureAudioContext();
+      const mode = DIAL_MODES[state.dialIndex].id;
+      if (mode === 'OFF') return;
+      playBeep(2100, 0.045, 0.09);
+      if (mode === 'OHM_CONT') state.ohmSubMode = state.ohmSubMode === 'OHM' ? 'CONT' : 'OHM';
+      else if (mode === 'ACA') { toggleBacklight(); return; }
+      updateUI();
+    }
+
+    function pressHold() {
+      ensureAudioContext();
+      const mode = DIAL_MODES[state.dialIndex].id;
+      if (mode === 'OFF') return;
+      playBeep(2200, 0.045, 0.09);
+      state.holdActive = !state.holdActive;
+      state.heldResult = state.holdActive ? computeReading(false) : null;
+      updateUI();
+    }
+
+    function toggleBacklight() { ensureAudioContext(); state.backlight = !state.backlight; playBeep(2250, 0.035, 0.07); updateUI(); }
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('btnSound').textContent = state.soundEnabled ? '🔊 蜂鳴：開' : '🔇 蜂鳴：關';
+      if (state.soundEnabled) {
+        ensureAudioContext();
+        playBeep(2650, 0.14, 0.12);
+      }
+    }
+    function toggleManualRange() {
+      ensureAudioContext();
+      const mode = DIAL_MODES[state.dialIndex].id;
+      if (mode === 'OFF' || mode === 'OHM_CONT') return;
+      state.manualRange = state.manualRange ? (state.manualRangeIdx = (state.manualRangeIdx + 1) % 3, true) : (state.manualRangeIdx = 0, true);
+      playBeep(2000, 0.04, 0.08);
+      updateUI();
+    }
+    function toggleApsDisable() { ensureAudioContext(); state.apsDisabled = !state.apsDisabled; playBeep(1900, 0.04, 0.08); updateUI(); }
+
+    function toggleClampJaws() {
+      ensureAudioContext();
+      playBeep(1250, 0.035, 0.08);
+      state.jawOpen = !state.jawOpen;
+      if (state.jawOpen && DIAL_MODES[state.dialIndex].id === 'ACA') {
+        state.wireClamped = true;
+        state.probesConnected = false;
+      }
+      updateUI();
+    }
+
+    function toggleClampWire() {
+      ensureAudioContext();
+      if (DIAL_MODES[state.dialIndex].id === 'OFF') setDialMode('ACA');
+      state.wireClamped = !state.wireClamped;
+      if (state.wireClamped) {
+        state.probesConnected = false;
+        state.jawOpen = true;
+        setTimeout(() => { state.jawOpen = false; updateUI(); }, 260);
+      }
+      updateUI();
+    }
+
+    function toggleProbes() {
+      ensureAudioContext();
+      if (DIAL_MODES[state.dialIndex].id === 'OFF') setDialMode('OHM_CONT');
+      state.probesConnected = !state.probesConnected;
+      if (state.probesConnected) {
+        state.wireClamped = false;
+        state.jawOpen = false;
+        if (DIAL_MODES[state.dialIndex].id === 'OHM_CONT' && state.values.ohm <= 90) {
+          lastBeep = 0; // 接觸瞬間立即鳴叫
+        }
+      }
+      updateUI();
+    }
+
+    function getScenario() { return SCENARIOS.find(s => s.id === state.scenarioId) || SCENARIOS[0]; }
+
+    function selectScenario(id) {
+      ensureAudioContext();
+      state.scenarioId = id;
+      state.holdActive = false;
+      state.heldResult = null;
+      const sc = getScenario();
+      state.values = { aca: sc.aca, volt: sc.acv || sc.dcv || 0, ohm: sc.ohm, modified: false };
+      syncSliders();
+      if (state.wireClamped || state.probesConnected) {
+        state.wireClamped = sc.conn === 'clamp';
+        state.probesConnected = sc.conn === 'probe';
+      }
+      lastBeep = 0;
+      renderScenarios();
+      updateUI();
+    }
+
+    function resetCustomValues() {
+      const sc = getScenario();
+      state.values = { aca: sc.aca, volt: sc.acv || sc.dcv || 0, ohm: sc.ohm, modified: false };
+      syncSliders();
+      updateUI();
+    }
+
+    function onParamChange(key, val) {
+      ensureAudioContext();
+      const num = parseFloat(val);
+      if (isNaN(num) || num < 0) return;
+      state.values[key] = num;
+      state.values.modified = true;
+      if (key === 'ohm' && num <= 90) lastBeep = 0;
+      syncSliders();
+      updateUI();
+    }
+
+    function getOhmFactor(unit = state.ohmUnit) {
+      if (unit === 'M') return 1000000;
+      if (unit === 'K') return 1000;
+      return 1;
+    }
+
+    function getOhmUnitLabel(unit = state.ohmUnit) {
+      if (unit === 'M') return 'MΩ';
+      if (unit === 'K') return 'KΩ';
+      return 'Ω';
+    }
+
+    function formatOhmWithUnit(ohm, unit = state.ohmUnit) {
+      const f = getOhmFactor(unit);
+      const val = ohm / f;
+      const formatted = val >= 100 ? val.toFixed(1) : (val >= 10 ? val.toFixed(2) : val.toFixed(2));
+      return `${Number(formatted)} ${getOhmUnitLabel(unit)}`;
+    }
+
+    function setOhmUnit(unit) {
+      if (!['OHM', 'K', 'M'].includes(unit)) return;
+      ensureAudioContext();
+      state.ohmUnit = unit;
+      syncSliders();
+      updateUI();
+    }
+
+    function onOhmUnitInput(val) {
+      ensureAudioContext();
+      const num = parseFloat(val);
+      if (isNaN(num) || num < 0) return;
+      const ohmVal = num * getOhmFactor(state.ohmUnit);
+      onParamChange('ohm', ohmVal);
+    }
+
+    function syncSliders() {
+      const acaVal = state.values.aca;
+      const sliderAca = document.getElementById('sliderAca');
+      const inputAca = document.getElementById('inputAca');
+      const acaBadge = document.getElementById('acaRangeBadge');
+      sliderAca.value = acaToSliderPos(acaVal);
+      if (acaVal < 10) {
+        inputAca.step = '0.01';
+        if (acaBadge) acaBadge.textContent = '0-10A (0.01)';
+      } else if (acaVal <= 200) {
+        inputAca.step = '0.1';
+        if (acaBadge) acaBadge.textContent = '10.1-200A (0.1)';
+      } else {
+        inputAca.step = '1';
+        if (acaBadge) acaBadge.textContent = '201A+ (整數)';
+      }
+      inputAca.value = formatAcaInputValue(acaVal);
+      document.getElementById('sliderVolt').value = Math.min(650, state.values.volt);
+      document.getElementById('inputVolt').value = state.values.volt;
+
+      const factor = getOhmFactor(state.ohmUnit);
+      const displayOhm = state.values.ohm / factor;
+      const sliderOhm = document.getElementById('sliderOhm');
+      const inputOhm = document.getElementById('inputOhm');
+      if (state.ohmUnit === 'M') {
+        sliderOhm.max = 42;
+        sliderOhm.step = 0.05;
+        inputOhm.step = 0.01;
+      } else if (state.ohmUnit === 'K') {
+        sliderOhm.max = 500;
+        sliderOhm.step = 0.5;
+        inputOhm.step = 0.1;
+      } else {
+        sliderOhm.max = 1000;
+        sliderOhm.step = 0.1;
+        inputOhm.step = 0.1;
+      }
+      sliderOhm.value = Math.min(parseFloat(sliderOhm.max), displayOhm);
+      inputOhm.value = Number(displayOhm.toFixed(state.ohmUnit === 'OHM' ? 1 : 3));
+
+      ['OHM', 'K', 'M'].forEach(u => {
+        const btn = document.getElementById(`ohmUnitBtn-${u}`);
+        if (btn) btn.classList.toggle('active', state.ohmUnit === u);
+      });
+      const lbl = document.getElementById('ohmLabelText');
+      if (lbl) lbl.textContent = `Ω 電阻 (${getOhmUnitLabel(state.ohmUnit)}・AUTO)`;
+    }
+
+    // 3 段線性比例（滑桿 0..1000）：
+    // 段 1: 0..333  -> 0.00 .. 10.00 A (小數2位)
+    // 段 2: 334..666 -> 10.1 .. 200.0 A (小數1位)
+    // 段 3: 667..1000 -> 201 .. 1200 A (無小數)
+    function acaToSliderPos(aca) {
+      const v = Math.max(0, Number(aca) || 0);
+      if (v <= 10) return Math.round((v / 10) * 333);
+      if (v <= 200) return 333 + Math.round(((v - 10) / 190) * 333);
+      if (v <= 1200) return 666 + Math.round(((v - 200) / 1000) * 334);
+      return 1000;
+    }
+
+    function sliderPosToAca(pos) {
+      const p = Math.max(0, Math.min(1000, Number(pos) || 0));
+      if (p <= 333) return Number(((p / 333) * 10).toFixed(2));
+      if (p <= 666) return Number((10 + ((p - 333) / 333) * 190).toFixed(1));
+      return Math.round(200 + ((p - 666) / 334) * 1000);
+    }
+
+    function formatAcaInputValue(aca) {
+      const v = Math.max(0, Number(aca) || 0);
+      if (v < 10) return Number(v.toFixed(2));
+      if (v <= 200) return Number(v.toFixed(1));
+      return Math.round(v);
+    }
+
+    function onAcaSliderInput(pos) {
+      const acaVal = sliderPosToAca(pos);
+      onParamChange('aca', acaVal);
+    }
+
+    function onAcaNumberInput(val) {
+      const num = parseFloat(val);
+      if (isNaN(num) || num < 0) return;
+      const formatted = formatAcaInputValue(num);
+      onParamChange('aca', formatted);
+    }
+
+    function formatAcaReadout(raw) {
+      if (raw < 10) return raw.toFixed(2);
+      if (raw <= 200) return raw.toFixed(1);
+      return Math.round(raw).toString();
+    }
+
+    function computeReading(jitter = true) {
+      const mode = DIAL_MODES[state.dialIndex].id;
+      const sc = getScenario();
+      const v = state.values;
+      const noise = jitter ? (Math.random() - 0.5) * 0.04 : 0;
+
+      if (mode === 'OFF') return { text: '', unit: '', wave: '', rangeLabel: '', warning: null };
+      if (mode === 'ACA') {
+        const ranges = [42.0, 420.0, 1000.0];
+        const limit = state.manualRange ? ranges[state.manualRangeIdx] : 1000.0;
+        const rangeLabel = state.manualRange ? `${limit}A` : 'AUTO';
+        if (!state.wireClamped) {
+          return { text: '00.00', unit: 'A', wave: '~', rangeLabel, warning: state.probesConnected ? '💡 交流電流請以勾鉗夾入單芯導線，無需使用測試線。' : null };
+        }
+        const raw = v.aca + (v.aca > 0 ? noise : 0);
+        if (raw > 1000) return { text: 'OF', unit: 'A', wave: '~', rangeLabel, warning: '⚠️ 溢出 (OF)：超過 3280-10F 勾鉗 1000A 量程上限！' };
+        if (raw > limit) return { text: 'OF', unit: 'A', wave: '~', rangeLabel, warning: `⚠️ 溢出 (OF)：電流 ${raw.toFixed(1)}A 超過目前手動檔位 ${limit}A。` };
+        const text = formatAcaReadout(raw);
+        return { text, unit: 'A', wave: '~', rangeLabel, warning: null };
+      }
+      if (mode === 'ACV') {
+        if (!state.probesConnected) return { text: '0.00', unit: 'V', wave: '~', rangeLabel: 'AUTO', warning: null };
+        const raw = (sc.acv > 0 || v.modified ? v.volt : 0) + (v.volt > 0 ? noise : 0);
+        if (raw > 600) return { text: 'OF', unit: 'V', wave: '~', rangeLabel: '600V', warning: '⚠️ 溢出 (OF)：輸入電壓超過 600V 最大安全上限！' };
+        return { text: raw >= 100 ? raw.toFixed(1) : raw.toFixed(2), unit: 'V', wave: '~', rangeLabel: 'AUTO', warning: null };
+      }
+      if (mode === 'DCV') {
+        if (!state.probesConnected) return { text: '0.00', unit: 'V', wave: '⎓', rangeLabel: 'AUTO', warning: null };
+        const raw = (sc.dcv > 0 || v.modified ? v.volt : 0) + (v.volt > 0 ? noise * 0.4 : 0);
+        if (raw > 600) return { text: 'OF', unit: 'V', wave: '⎓', rangeLabel: '600V', warning: '⚠️ 溢出 (OF)：輸入電壓超過 600V 最大安全上限！' };
+        return { text: raw >= 100 ? raw.toFixed(1) : raw.toFixed(2), unit: 'V', wave: '⎓', rangeLabel: 'AUTO', warning: null };
+      }
+      if (mode === 'OHM_CONT') {
+        if (state.probesConnected && sc.highVoltage && !v.modified) return { text: 'OL', unit: 'Ω', wave: '', rangeLabel: 'ERR', warning: '🚨 危險：嚴禁在電阻/導通檔位輸入電壓！' };
+        if (!state.probesConnected) return { text: 'OL', unit: state.ohmSubMode === 'CONT' ? 'Ω' : 'MΩ', wave: '', rangeLabel: 'AUTO', subMode: state.ohmSubMode, warning: null };
+        const ohm = v.ohm;
+        if (state.ohmSubMode === 'CONT') {
+          if (ohm > 419.9) return { text: 'OL', unit: 'Ω', wave: '', rangeLabel: '420Ω', subMode: 'CONT', beep: false, warning: null };
+          return { text: ohm.toFixed(1), unit: 'Ω', wave: '', rangeLabel: 'CONT', subMode: 'CONT', beep: ohm <= 90, warning: null };
+        }
+        // HIOKI 3280-10F 規格書電阻自動量程：420.0Ω / 4.200KΩ / 42.00KΩ / 420.0KΩ / 4.200MΩ / 42.00MΩ（上限 41.99MΩ，超限 OL）
+        if (ohm >= 42000000) return { text: 'OL', unit: 'MΩ', wave: '', rangeLabel: '42MΩ', subMode: 'OHM', warning: '⚠️ 超出規格上限 (OL)：HIOKI 3280-10F 電阻最大量程為 42.00MΩ（41.99MΩ）。' };
+        if (ohm < 420) return { text: ohm.toFixed(1), unit: 'Ω', wave: '', rangeLabel: '420Ω', subMode: 'OHM', warning: null };
+        if (ohm < 4200) return { text: (ohm / 1000).toFixed(3), unit: 'KΩ', wave: '', rangeLabel: '4.2KΩ', subMode: 'OHM', warning: null };
+        if (ohm < 42000) return { text: (ohm / 1000).toFixed(2), unit: 'KΩ', wave: '', rangeLabel: '42KΩ', subMode: 'OHM', warning: null };
+        if (ohm < 420000) return { text: (ohm / 1000).toFixed(1), unit: 'KΩ', wave: '', rangeLabel: '420KΩ', subMode: 'OHM', warning: null };
+        if (ohm < 4200000) return { text: (ohm / 1000000).toFixed(3), unit: 'MΩ', wave: '', rangeLabel: '4.2MΩ', subMode: 'OHM', warning: null };
+        return { text: (ohm / 1000000).toFixed(2), unit: 'MΩ', wave: '', rangeLabel: '42MΩ', subMode: 'OHM', warning: null };
+      }
+      return { text: '000.0', unit: 'A', wave: '~', rangeLabel: 'AUTO', warning: null };
+    }
+
+    function updateUI() {
+      const modeObj = DIAL_MODES[state.dialIndex];
+      const sc = getScenario();
+      const isOff = modeObj.id === 'OFF';
+
+      document.getElementById('rotaryDial').style.transform = `rotate(${modeObj.angle}deg)`;
+      DIAL_MODES.forEach(m => {
+        const pill = document.getElementById(`pill-${m.id}`);
+        if (!pill) return;
+        const active = m.id === modeObj.id;
+        pill.setAttribute('fill', active ? '#0f172a' : 'transparent');
+        pill.setAttribute('stroke', active ? '#38bdf8' : 'transparent');
+        pill.setAttribute('stroke-width', active ? '1.8' : '0');
+      });
+
+      document.getElementById('jawLeft').style.transform = state.jawOpen ? 'rotate(-10deg)' : 'rotate(0deg)';
+      document.getElementById('jawRight').style.transform = state.jawOpen ? 'rotate(18deg)' : 'rotate(0deg)';
+      document.getElementById('clampedWireVisual').style.display = state.wireClamped ? 'block' : 'none';
+
+      const lcdRect = document.getElementById('lcdRect');
+      lcdRect.classList.toggle('off', isOff);
+      lcdRect.classList.toggle('backlight', state.backlight && !isOff);
+      document.getElementById('lcdContent').style.display = isOff ? 'none' : 'block';
+
+      const res = state.holdActive && state.heldResult ? state.heldResult : computeReading(true);
+      document.getElementById('lcdWave').textContent = res.wave || '';
+      document.getElementById('lcdReadout').textContent = res.text;
+      document.getElementById('lcdUnit').textContent = res.unit;
+      document.getElementById('indRange').textContent = res.rangeLabel || '';
+      document.getElementById('lcdSubMode').textContent = modeObj.id === 'OHM_CONT' ? (res.subMode || state.ohmSubMode) : '';
+
+      document.getElementById('indAuto').setAttribute('opacity', (!isOff && !state.manualRange) ? '1' : '0');
+      document.getElementById('indHold').setAttribute('opacity', (!isOff && state.holdActive) ? '1' : '0');
+      document.getElementById('indAps').setAttribute('opacity', (!isOff && state.apsDisabled) ? '1' : '0');
+      document.getElementById('indBeep').setAttribute('opacity', (!isOff && modeObj.id === 'OHM_CONT' && state.ohmSubMode === 'CONT') ? '1' : '0');
+
+      if (!isOff && res.beep) {
+        const now = Date.now();
+        if (now - lastBeep > 240) { playBeep(2650, 0.22, 0.14); lastBeep = now; }
+      }
+
+      document.getElementById('rangeModeText').textContent = state.manualRange ? res.rangeLabel : 'AUTO';
+      document.getElementById('rangeBadge').textContent = state.manualRange ? `手動 ${res.rangeLabel}` : 'AUTO 量程';
+      document.getElementById('apsText').textContent = state.apsDisabled ? 'APS 解除' : 'APS 30分';
+
+      document.querySelectorAll('.quick-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.mode === modeObj.id));
+
+      document.getElementById('scenarioTitle').textContent = sc.title + (state.values.modified ? ' (已微調)' : '');
+      document.getElementById('scenarioSpec').textContent = `電流 ${state.values.aca}A AC ｜ 電壓 ${state.values.volt}V ｜ 電阻 ${formatOhmWithUnit(state.values.ohm)}`;
+      document.getElementById('scenarioNote').textContent = sc.note;
+      document.getElementById('svgLoadBadge').textContent = sc.badge;
+      document.getElementById('svgClampRing').setAttribute('opacity', state.wireClamped ? '1' : '0.2');
+      document.getElementById('svgProbesVisual').setAttribute('opacity', state.probesConnected ? '1' : '0.2');
+      document.getElementById('svgWireFlow').style.display = state.values.aca > 0 ? 'block' : 'none';
+
+      document.getElementById('clampBtnText').textContent = state.wireClamped ? '鬆開勾鉗 (夾線中)' : '夾入單芯導線 (~A)';
+      document.getElementById('probeBtnText').textContent = state.probesConnected ? '移開測試線 (接觸中)' : '接觸測試線 (V/Ω/)))';
+      document.getElementById('btnClampAction').classList.toggle('clamp-active', state.wireClamped);
+      document.getElementById('btnProbeAction').classList.toggle('probe-active', state.probesConnected);
+      document.getElementById('connectionStateText').textContent = state.wireClamped
+        ? '目前狀態：🟠 勾鉗已夾入單芯導線'
+        : (state.probesConnected ? '目前狀態：🔵 測試線已接觸待測端' : '目前狀態：未接觸待測物');
+
+      const banner = document.getElementById('statusBanner');
+      banner.classList.toggle('danger', !!res.warning);
+      document.getElementById('statusIcon').textContent = res.warning ? '⚠️' : '📟';
+      document.getElementById('statusTitle').textContent = res.warning ? '安全 / 溢出警示' : `目前檔位：${modeObj.name}`;
+      document.getElementById('statusDesc').textContent = res.warning || modeObj.desc;
+    }
+
+    function renderScenarios() {
+      const grid = document.getElementById('scenarioGrid');
+      grid.innerHTML = SCENARIOS.map(sc => `
+        <button onclick="selectScenario('${sc.id}')" class="sc-btn ${sc.id === state.scenarioId ? 'active' : ''}">
+          <div class="sc-top">
+            <span class="sc-cat">${sc.category}</span>
+            <span class="sc-badge lcd-font">${sc.badge}</span>
+          </div>
+          <div class="sc-title">${sc.title}</div>
+        </button>
+      `).join('');
+    }
+
+    document.getElementById('rotaryDial').addEventListener('wheel', (e) => {
+      e.preventDefault();
+      setDialMode(DIAL_MODES[e.deltaY > 0 ? Math.min(DIAL_MODES.length - 1, state.dialIndex + 1) : Math.max(0, state.dialIndex - 1)].id);
+    }, { passive: false });
+
+    // 使用者首次互動時解鎖 Web Audio
+    ['pointerdown', 'touchstart', 'keydown'].forEach(ev => {
+      window.addEventListener(ev, () => ensureAudioContext(), { once: true, passive: true });
+    });
+
+    window.addEventListener('resize', applyAutoLayout);
+    window.addEventListener('orientationchange', () => setTimeout(applyAutoLayout, 120));
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyAutoLayout();
+      renderScenarios();
+      updateUI();
+      if (window.ResizeObserver) {
+        new ResizeObserver(applyAutoLayout).observe(document.getElementById('appMain'));
+      }
+      setInterval(() => { if (!state.holdActive) updateUI(); }, 360);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#12151a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MT-3202 鉤錶模擬器">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312151a'/%3E%3Cpath d='M22 30 C16 20 20 8 32 8 C44 8 48 20 42 30' fill='none' stroke='%2300a87c' stroke-width='5' stroke-linecap='round'/%3E%3Crect x='20' y='28' width='24' height='28' rx='4' fill='%23252b36' stroke='%2300a87c' stroke-width='2'/%3E%3Crect x='24' y='34' width='16' height='10' rx='2' fill='%23b8e0d2'/%3E%3Ccircle cx='32' cy='50' r='3' fill='%2338bdf8'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%2312151a'/%3E%3Cpath d='M66 92 C48 62 60 26 96 26 C132 26 144 62 126 92' fill='none' stroke='%2300a87c' stroke-width='14' stroke-linecap='round'/%3E%3Crect x='58' y='84' width='76' height='86' rx='12' fill='%23252b36' stroke='%2300a87c' stroke-width='5'/%3E%3Crect x='70' y='102' width='52' height='28' rx='5' fill='%23b8e0d2'/%3E%3Ccircle cx='96' cy='148' r='10' fill='%2338bdf8'/%3E%3C/svg%3E">
+<link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%20%22Pro%27sKit%20MT-3202%20%E9%89%A4%E9%8C%B6%E6%A8%A1%E6%93%AC%E5%99%A8%22%2C%20%22short_name%22%3A%20%22MT-3202%20%E6%A8%A1%E6%93%AC%E5%99%A8%22%2C%20%22description%22%3A%20%22Pro%27sKit%20MT-3202%20%E7%9C%9F%E6%9C%89%E6%95%88%E5%80%BC%E4%BA%A4%E6%B5%81%E9%89%A4%E9%8C%B6%E9%9B%A2%E7%B7%9A%E4%BA%92%E5%8B%95%E6%A8%A1%E6%93%AC%E5%99%A8%22%2C%20%22display%22%3A%20%22standalone%22%2C%20%22background_color%22%3A%20%22%2312151a%22%2C%20%22theme_color%22%3A%20%22%2312151a%22%2C%20%22icons%22%3A%20%5B%7B%22src%22%3A%20%22data%3Aimage/svg%2Bxml%2C%253Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20192%20192%27%253E%253Crect%20width%3D%27192%27%20height%3D%27192%27%20rx%3D%2736%27%20fill%3D%27%252312151a%27/%253E%253Cpath%20d%3D%27M66%2092%20C48%2062%2060%2026%2096%2026%20C132%2026%20144%2062%20126%2092%27%20fill%3D%27none%27%20stroke%3D%27%252300a87c%27%20stroke-width%3D%2714%27%20stroke-linecap%3D%27round%27/%253E%253Crect%20x%3D%2758%27%20y%3D%2784%27%20width%3D%2776%27%20height%3D%2786%27%20rx%3D%2712%27%20fill%3D%27%2523252b36%27%20stroke%3D%27%252300a87c%27%20stroke-width%3D%275%27/%253E%253Crect%20x%3D%2770%27%20y%3D%27102%27%20width%3D%2752%27%20height%3D%2728%27%20rx%3D%275%27%20fill%3D%27%2523b8e0d2%27/%253E%253Ccircle%20cx%3D%2796%27%20cy%3D%27148%27%20r%3D%2710%27%20fill%3D%27%252338bdf8%27/%253E%253C/svg%253E%22%2C%20%22sizes%22%3A%20%22any%22%2C%20%22type%22%3A%20%22image/svg%2Bxml%22%2C%20%22purpose%22%3A%20%22any%20maskable%22%7D%5D%7D">
+<title>Pro'sKit MT-3202 真有效值交流鉤錶 — 互動模擬器</title>
+<style>
+  :root {
+    --bg-dark: #12151a;
+    --panel-bg: #1e232b;
+    --bezel: #0d0f12;
+    --meter-body: #252b36;
+    --meter-green: #007a5a;
+    --meter-green-hi: #00a87c;
+    --led-red: #ff2a2a;
+    --led-green: #22ee5b;
+    --led-amber: #ffaa00;
+    --lcd-off-bg: #6b7766;
+    --lcd-bl-bg: #b8e0d2;
+    --lcd-ink: #111815;
+    --lcd-ghost: rgba(17, 24, 21, 0.11);
+    --text-main: #e2e8f0;
+    --text-muted: #94a3b8;
+    --border: #334155;
+    --accent: #38bdf8;
+    --teal: #10c48f;
+    --danger: #f87171;
+    --warn: #fbbf24;
+    --ok: #4ade80;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', 'Microsoft JhengHei', sans-serif; }
+  html, body { max-width: 100%; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: var(--bg-dark); color: var(--text-main);
+    padding: max(10px, env(safe-area-inset-top)) max(clamp(10px, 2vw, 20px), env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(clamp(10px, 2vw, 20px), env(safe-area-inset-left));
+    display: flex; flex-direction: column; gap: clamp(10px, 1.5vw, 16px);
+    min-height: 100vh; min-height: 100dvh;
+    width: 100%; max-width: 1480px; margin: 0 auto;
+  }
+
+  /* ==================== HEADER & MODEL SWITCHER ==================== */
+  header {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    border-bottom: 1px solid var(--border); padding-bottom: 10px;
+  }
+  .header-left { display: flex; flex-direction: column; gap: 3px; }
+  header h1 { font-size: clamp(0.98rem, 1.8vw, 1.24rem); color: var(--accent); line-height: 1.28; }
+  header span.header-sub { font-size: clamp(0.72rem, 1.2vw, 0.82rem); color: var(--text-muted); }
+  .model-switch-btn:hover { color: #f8fafc; }
+  .model-switch-btn.active {
+    background: linear-gradient(180deg, #00c487 0%, #008a5e 100%);
+    color: #041d15; box-shadow: 0 2px 10px rgba(0, 196, 135, 0.35);
+  }
+
+  /* ==================== LAYOUT GRID ==================== */
+  .main-grid {
+    display: grid;
+    grid-template-columns: minmax(340px, 440px) minmax(0, 1fr);
+    gap: clamp(12px, 1.8vw, 18px);
+    align-items: start;
+    width: 100%;
+  }
+  @media (max-width: 960px) {
+    .main-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  .card { background: var(--panel-bg); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .card-title {
+    font-size: 0.94rem; font-weight: bold; color: #f8fafc; margin-bottom: 12px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+
+  .meter-stage-panel { display: block; }
+
+  /* ==================== UNIFIED SVG METER STYLES (參考 UT203 結構) ==================== */
+  .meter-svg-wrap {
+    width: 100%;
+    max-width: 345px;
+    margin: 0 auto;
+    display: block;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .meter-svg {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 360 / 725;
+    display: block;
+    filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.7));
+  }
+  @media (min-width: 961px) {
+    .meter-svg-wrap { max-width: 340px; }
+    .meter-svg { max-height: 70vh; max-height: 70dvh; width: auto; max-width: 100%; margin: 0 auto; }
+  }
+
+  /* 鉗口開合與左側扳機連動動畫 */
+  .jaw-left {
+    transform-box: view-box;
+    transform-origin: 132px 186px;
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .jaw-right {
+    transform-box: view-box;
+    transform-origin: 228px 186px;
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .jaw-open .jaw-left {
+    transform: rotate(-10deg);
+  }
+  .jaw-open .jaw-right {
+    transform: rotate(18deg);
+  }
+  .trigger-group {
+    transform-box: view-box;
+    transform-origin: 96px 262px;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.15s ease;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .trigger-group:hover { filter: brightness(1.08); }
+  .trigger-group.open { transform: translateX(10px) rotate(-8deg); }
+
+  /* 旋鈕平滑旋轉動畫 (中心點對齊實機旋鈕 216, 326) */
+  .rotary-dial-group {
+    transform-box: view-box;
+    transform-origin: 226px 334px;
+    transition: transform 0.32s cubic-bezier(0.34, 1.38, 0.64, 1);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  /* 按鍵微幅下壓回饋 */
+  .meter-btn {
+    cursor: pointer;
+    transition: transform 0.08s ease, filter 0.15s ease;
+    touch-action: manipulation;
+  }
+  .meter-btn:hover { filter: brightness(1.1); }
+  .meter-btn:active, .meter-btn.pressed {
+    transform: translateY(2px);
+    filter: brightness(1.14);
+  }
+
+  /* 外圈檔位標籤與高亮藥丸框 */
+  .dial-label-group {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .dial-label-group .dial-pill {
+    fill: transparent;
+    stroke: transparent;
+    stroke-width: 1.4;
+    transition: fill 0.15s ease, stroke 0.15s ease;
+  }
+  .dial-label-group:hover .dial-pill {
+    stroke: #38bdf8;
+    fill: rgba(56, 189, 248, 0.12);
+  }
+  .dial-label-group.active .dial-pill {
+    stroke: #facc15;
+    fill: rgba(250, 204, 21, 0.16);
+  }
+  .dial-label-group .dial-dot {
+    fill: #94a3b8;
+    transition: fill 0.15s ease, filter 0.15s ease;
+  }
+  .dial-label-group .dial-dot.teal {
+    fill: #19d49a;
+  }
+  .dial-label-group.active .dial-dot {
+    fill: #00f2aa;
+    filter: drop-shadow(0 0 5px #00f2aa);
+  }
+
+  /* NCV 紅色 LED 閃爍 */
+  @keyframes ncvBlinkSvg {
+    from { fill: #4a1515; }
+    to { fill: #ff2a2a; filter: drop-shadow(0 0 7px #ff2a2a); }
+  }
+  .ncv-led-rect {
+    fill: #2c1414;
+    stroke: #52525b;
+    stroke-width: 1;
+    transition: fill 0.1s;
+  }
+  .ncv-led-rect.on {
+    fill: #ff2a2a;
+    filter: drop-shadow(0 0 7px #ff2a2a);
+  }
+  .ncv-led-rect.blink {
+    animation: ncvBlinkSvg 0.24s infinite alternate;
+  }
+
+  /* 純原生 SVG LCD 液晶面板（100% 相容 iOS / Android / Windows / 預覽器，免 foreignObject） */
+  #m3202-lcd-screen .svg-lcd-bg { fill: url(#pkLcdGrad3202); }
+  #m3202-lcd-screen.backlight .svg-lcd-bg { fill: url(#pkLcdBlGrad3202); }
+  #m3202-lcd-screen.off .svg-lcd-bg { fill: url(#pkLcdOffGrad3202); }
+        .svg-lcd-content {
+    transition: opacity 0.15s ease;
+  }
+  .svg-lcd.off .svg-lcd-content {
+    opacity: 0.03;
+  }
+  .svg-ann {
+    opacity: 0.07;
+    fill: #0e1613;
+    transition: opacity 0.1s ease;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-weight: 900;
+  }
+  .svg-ann.on { opacity: 1; }
+  .svg-ann-box { opacity: 0.06; transition: opacity 0.1s ease; }
+  .svg-ann-box.on { opacity: 1; }
+  .svg-ann-box rect { fill: #0e1613; }
+  .svg-ann-box text {
+    fill: #c6d4ce;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-weight: 900;
+  }
+  .svg-lcd.backlight .svg-ann-box text { fill: #c8f5e5; }
+
+  /* 快速檔位按鈕列 (參考 UT203 底部快選列) */
+  .quick-dial-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .quick-dial-btn {
+    padding: 5px 4px;
+    border-radius: 5px;
+    border: 1px solid #334155;
+    background: #141920;
+    color: #cbd5e1;
+    font-size: 0.72rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.12s;
+    touch-action: manipulation;
+    white-space: nowrap;
+  }
+  .quick-dial-btn:hover { border-color: var(--accent); color: #fff; }
+  .quick-dial-btn.active {
+    background: #064e3b;
+    border-color: #10b981;
+    color: #a7f3d0;
+    box-shadow: 0 0 0 1px #facc15;
+  }
+  .quick-dial-btn.off-btn {
+    color: #fca5a5;
+    border-color: #7f1d1d;
+    background: #2b1414;
+  }
+  .quick-dial-btn.off-btn.active {
+    background: #7f1d1d;
+    color: #fee2e2;
+  }
+
+  /* ==================== COMMON SHARED CONTROLS ==================== */
+  .key-hint { font-size: 0.76rem; color: var(--text-muted); margin-top: 10px; line-height: 1.55; }
+  .key-hint code { background: #0f172a; padding: 1px 5px; border-radius: 3px; color: var(--accent); }
+
+  .sim-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  @media (max-width: 560px) { .sim-controls { grid-template-columns: 1fr; } }
+  .ctrl-item { background: #161a20; padding: 8px 10px; border-radius: 6px; border: 1px solid #28303d; }
+  .ctrl-item.full { grid-column: 1 / -1; }
+  .ctrl-item label {
+    display: flex; justify-content: space-between; font-size: 0.78rem; color: #cbd5e1; margin-bottom: 4px;
+  }
+  .ctrl-item label .val-lbl { font-family: monospace; color: var(--accent); font-weight: bold; }
+  .ctrl-item input[type=range] { width: 100%; accent-color: var(--accent); height: 28px; cursor: pointer; }
+  .ctrl-item input[type=range]::-webkit-slider-thumb { width: 20px; height: 20px; border-radius: 50%; cursor: pointer; }
+  .ctrl-item input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; cursor: pointer; }
+  .ctrl-item select {
+    width: 100%; background: #0f172a; border: 1px solid var(--border);
+    color: #fff; padding: 5px 8px; border-radius: 4px; font-size: 0.8rem;
+  }
+
+  .toggle-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .toggle-btn, .preset-btn, .tab-btn {
+    touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  }
+  .toggle-btn {
+    flex: 1; min-width: 120px; padding: 6px 8px; border-radius: 5px;
+    border: 1px solid var(--border); background: #161a20; color: #cbd5e1;
+    cursor: pointer; font-size: 0.76rem; font-weight: bold; transition: 0.1s;
+  }
+  .toggle-btn.active { background: #065f46; border-color: #10b981; color: #fff; }
+  .toggle-btn.warn-on { background: #78350f; border-color: #f59e0b; color: #fef3c7; }
+
+  /* ==================== RIGHT PANEL TABS ==================== */
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 12px; flex-wrap: wrap; }
+  .tab-btn {
+    padding: 8px 11px; background: transparent; border: none; color: var(--text-muted);
+    cursor: pointer; font-weight: bold; border-bottom: 2px solid transparent; font-size: 0.82rem;
+  }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  .presets-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .preset-btn {
+    background: #1e293b; border: 1px solid #334155; color: #e2e8f0; padding: 5px 9px;
+    border-radius: 4px; font-size: 0.76rem; cursor: pointer; transition: 0.1s;
+  }
+  .preset-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .diag-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 640px) { .diag-grid { grid-template-columns: repeat(2, 1fr); } }
+  .diag-box {
+    background: #141920; border: 1px solid #2c3545; border-radius: 6px; padding: 8px 10px;
+  }
+  .diag-box .k { font-size: 0.7rem; color: var(--text-muted); margin-bottom: 3px; }
+  .diag-box .v { font-size: 0.86rem; font-weight: bold; font-family: monospace; color: var(--ok); }
+  .diag-box .v.warn { color: var(--warn); }
+  .diag-box .v.danger { color: var(--danger); }
+
+  .log-box {
+    background: #090b0e; border: 1px solid #1e293b; border-radius: 4px; padding: 10px;
+    height: 235px; overflow-y: auto; font-family: 'Consolas', monospace; font-size: 0.78rem; line-height: 1.55;
+  }
+  .log-sw { color: #38bdf8; }
+  .log-key { color: #4ade80; }
+  .log-warn { color: #fbbf24; }
+  .log-err { color: #f87171; }
+  .log-info { color: #94a3b8; }
+
+  .spec-table-wrap { max-height: 490px; overflow-y: auto; border: 1px solid var(--border); border-radius: 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid #1e293b; text-align: left; }
+  th { background: #0f172a; color: var(--accent); position: sticky; top: 0; z-index: 1; }
+  tr:hover { background: #1e293b; }
+  .mono { font-family: monospace; color: #fbbf24; }
+  .hl-cell { color: #4ade80; font-weight: 700; }
+  .note-box {
+    background: #172030; border-left: 3px solid var(--warn); padding: 8px 10px;
+    font-size: 0.76rem; color: #cbd5e1; margin-top: 10px; line-height: 1.5; border-radius: 0 4px 4px 0;
+  }
+  .safety-list { display: flex; flex-direction: column; gap: 8px; font-size: 0.8rem; line-height: 1.55; }
+  .safety-item {
+    background: #141920; border: 1px solid #2c3545; border-radius: 6px; padding: 9px 12px;
+  }
+  .safety-item strong { color: var(--accent); }
+
+  @media (max-width: 600px) {
+    .card { padding: 12px; }
+    .meter-svg-wrap { width: min(100%, 315px); }
+    .quick-dial-bar { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+    .quick-dial-btn { min-height: 34px; font-size: 0.7rem; }
+    .preset-btn { min-height: 38px; padding: 6px 10px; font-size: 0.76rem; }
+    .toggle-btn { min-height: 40px; }
+    .tabs { gap: 2px; overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; }
+    .tab-btn { white-space: nowrap; flex-shrink: 0; padding: 8px 10px; font-size: 0.78rem; }
+    .log-box { height: 190px; }
+    .spec-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { min-width: 520px; }
+  }
+  @media (max-width: 380px) {
+    .meter-svg-wrap { width: min(100%, 285px); }
+    .quick-dial-btn { font-size: 0.66rem; padding: 4px 2px; }
+    .diag-grid { grid-template-columns: 1fr; }
+  }
+  /* 橫向手機／平板自動雙欄緊湊排版 */
+  @media (max-height: 700px) and (orientation: landscape) and (min-width: 640px) {
+    .main-grid { grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); }
+    .meter-svg { max-height: 62vh; max-height: 62dvh; width: auto; max-width: 100%; margin: 0 auto; }
+    .log-box { height: 165px; }
+  }
+
+  /* === 自動畫面大小與排版最佳化 (桌面 / 平板 / 手機直橫向) === */
+  .card { padding: clamp(10px, 1.8vw, 16px); }
+  .meter-svg-wrap { width: min(100%, 345px); }
+  .meter-svg {
+    max-height: clamp(320px, 62vh, 660px);
+    max-height: clamp(320px, 62dvh, 660px);
+    width: auto;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+  .spec-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .tabs { scrollbar-width: thin; }
+
+  @media (min-width: 961px) {
+    .main-grid { grid-template-columns: minmax(330px, 430px) minmax(0, 1fr); }
+    .meter-svg {
+      max-height: clamp(380px, 68vh, 680px);
+      max-height: clamp(380px, 68dvh, 680px);
+    }
+  }
+  @media (min-width: 961px) and (min-height: 900px) {
+    .main-grid > .card:first-child { position: sticky; top: 12px; }
+  }
+  @media (min-width: 601px) and (max-width: 960px) {
+    .meter-svg-wrap { width: min(100%, 330px); }
+    .meter-svg { max-height: 58vh; max-height: 58dvh; }
+    .diag-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 600px) {
+    .header-left h1 { font-size: clamp(0.95rem, 4.1vw, 1.12rem); }
+    .header-sub { font-size: clamp(0.7rem, 2.9vw, 0.78rem); }
+    .meter-svg-wrap { width: min(100%, 305px); }
+    .meter-svg { max-height: 56vh; max-height: 56dvh; }
+    .diag-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .toggle-btn { flex: 1 1 calc(50% - 4px); min-width: 0; }
+    .quick-dial-btn { min-height: 36px; }
+  }
+  @media (max-width: 380px) {
+    .meter-svg-wrap { width: min(100%, 265px); }
+    .meter-svg { max-height: 52vh; max-height: 52dvh; }
+    .diag-grid { grid-template-columns: 1fr; }
+    .toggle-btn { flex: 1 1 100%; }
+  }
+  @media (max-height: 560px) and (orientation: landscape) {
+    body { gap: 8px; padding-top: 6px; padding-bottom: 10px; }
+    header { padding-bottom: 6px; }
+    .main-grid { grid-template-columns: minmax(250px, 310px) minmax(0, 1fr); gap: 10px; }
+    .meter-svg-wrap { width: min(100%, 260px); }
+    .meter-svg { max-height: 58vh; max-height: 58dvh; }
+    .log-box { height: 145px; }
+    .spec-table-wrap { max-height: 240px; }
+  }
+  @media (hover: none) and (pointer: coarse) {
+    .preset-btn, .tab-btn, .quick-dial-btn, .toggle-btn { min-height: 38px; }
+    .meter-btn:hover { filter: none; }
+    .dial-label-group:hover .dial-pill { stroke: transparent; fill: transparent; }
+    .dial-label-group.active .dial-pill { stroke: #facc15; fill: rgba(250, 204, 21, 0.16); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>Pro'sKit MT-3202 3 3/4 位真有效值交流鉤錶 — 互動模擬器</h1>
+    <span class="header-sub">CAT II 600V / 4000 Counts / 快捷鍵：←/→ 轉檔、F 切功能、Z 測頻、H 鎖定、B 背光</span>
+  </div>
+</header>
+
+<div class="main-grid">
+  <div class="card">
+    <div class="card-title">
+      <span>1. 前面板操作模擬 (190×71×30mm)</span>
+      <span id="state-indicator" style="font-size:0.78rem; color:#38bdf8;">檔位：V [ACV]</span>
+    </div>
+
+    <!-- ===== MT-3202 UNIFIED SVG HARDWARE (對齊附圖 image_4662a7.png) ===== -->
+    <div class="meter-stage-panel active" id="panel-mt3202">
+      <div class="meter-svg-wrap">
+        <svg id="m3202-svg" class="meter-svg" width="360" height="725" viewBox="0 0 360 725" preserveAspectRatio="xMidYMid meet" aria-label="Pro'sKit MT-3202 互動實機圖示">
+          <defs>
+            <linearGradient id="pkBodyGrad3202" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#111418"/>
+              <stop offset="22%" stop-color="#22272e"/>
+              <stop offset="55%" stop-color="#1b2026"/>
+              <stop offset="85%" stop-color="#232830"/>
+              <stop offset="100%" stop-color="#0d1014"/>
+            </linearGradient>
+            <linearGradient id="pkCollarGrad3202" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#12161b"/>
+              <stop offset="30%" stop-color="#2d343d"/>
+              <stop offset="70%" stop-color="#242a32"/>
+              <stop offset="100%" stop-color="#0f1216"/>
+            </linearGradient>
+            <linearGradient id="pkGreenJawL3202" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#2ee0aa"/>
+              <stop offset="35%" stop-color="#0ebc88"/>
+              <stop offset="80%" stop-color="#059669"/>
+              <stop offset="100%" stop-color="#047857"/>
+            </linearGradient>
+            <linearGradient id="pkGreenJawR3202" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#2ee0aa"/>
+              <stop offset="35%" stop-color="#0ebc88"/>
+              <stop offset="80%" stop-color="#059669"/>
+              <stop offset="100%" stop-color="#047857"/>
+            </linearGradient>
+            <linearGradient id="pkBtnGrad3202" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#26d9a2"/>
+              <stop offset="60%" stop-color="#00ab78"/>
+              <stop offset="100%" stop-color="#047857"/>
+            </linearGradient>
+            <radialGradient id="pkKnobGrad3202" cx="38%" cy="32%" r="68%">
+              <stop offset="0%" stop-color="#3c4552"/>
+              <stop offset="55%" stop-color="#1c222a"/>
+              <stop offset="100%" stop-color="#0a0e12"/>
+            </radialGradient>
+            <linearGradient id="pkLcdGrad3202" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#e3ece8"/>
+              <stop offset="55%" stop-color="#d2dfd9"/>
+              <stop offset="100%" stop-color="#c3d3cc"/>
+            </linearGradient>
+            <linearGradient id="pkLcdBlGrad3202" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#f0fdf9"/>
+              <stop offset="55%" stop-color="#cef8e9"/>
+              <stop offset="100%" stop-color="#b2f0d9"/>
+            </linearGradient>
+            <linearGradient id="pkLcdOffGrad3202" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#6e7974"/>
+              <stop offset="100%" stop-color="#5b6661"/>
+            </linearGradient>
+            <radialGradient id="pkFlBeam3202" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fef9c3" stop-opacity="0.95"/>
+              <stop offset="100%" stop-color="#fef9c3" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+
+          <!-- 1. 鉗口內導線示意 (單線/雙線) -->
+          <circle id="m3202-wire-main" cx="180" cy="116" r="14" fill="#f59e0b" stroke="#fef3c7" stroke-width="2.5" opacity="0.18"/>
+          <circle id="m3202-wire-second" cx="206" cy="116" r="11" fill="#3b82f6" stroke="#dbeafe" stroke-width="2" opacity="0"/>
+
+          <!-- 2. 頂部 Pro'sKit 翡翠綠鑽石拱形鉗口 (對齊附圖 MT-3202) -->
+          <g id="m3202-jaw-left" class="jaw-left">
+            <path d="M 136 196 L 94 186 C 90 162, 88 128, 92 104 C 96 86, 106 66, 124 44 L 154 14 C 160 8, 168 8, 179 8 L 179 58 C 170 62, 160 72, 146 92 C 134 110, 128 122, 131 138 L 138 190 Z"
+                  fill="url(#pkGreenJawL3202)" stroke="#045940" stroke-width="2" stroke-linejoin="round"/>
+            <!-- 立體稜線反光 -->
+            <path d="M 103 176 C 98 148, 98 118, 106 96 C 114 76, 132 54, 154 28"
+                  fill="none" stroke="#a7f3d0" stroke-width="2.2" opacity="0.45" stroke-linecap="round"/>
+            <!-- 頂部閃電符號方框壓紋 -->
+            <rect x="150" y="21" width="18" height="22" rx="2" fill="none" stroke="#045940" stroke-width="1.3" opacity="0.65"/>
+            <polyline points="160,25 155,33 160,33 156,40" fill="none" stroke="#045940" stroke-width="1.5" stroke-linejoin="round" opacity="0.72"/>
+            <!-- 鉗臂內側十字對準壓紋 -->
+            <g stroke="#045940" stroke-width="2.4" stroke-linecap="round" opacity="0.72">
+              <line x1="112" y1="104" x2="112" y2="122"/>
+              <line x1="103" y1="113" x2="121" y2="113"/>
+            </g>
+          </g>
+
+          <g id="m3202-jaw-right" class="jaw-right">
+            <!-- MT-3202 實機右側鉗尖微微高起卡榫造型 -->
+            <path d="M 224 196 L 266 186 C 270 162, 272 128, 268 104 C 264 86, 254 66, 236 44 L 206 14 L 188 2 C 184 0, 181 2, 181 8 L 181 58 C 190 62, 200 72, 214 92 C 226 110, 232 122, 229 138 L 222 190 Z"
+                  fill="url(#pkGreenJawR3202)" stroke="#045940" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M 257 176 C 262 148, 262 118, 254 96 C 246 76, 228 54, 206 28"
+                  fill="none" stroke="#a7f3d0" stroke-width="2.2" opacity="0.45" stroke-linecap="round"/>
+            <rect x="192" y="21" width="18" height="22" rx="2" fill="none" stroke="#045940" stroke-width="1.3" opacity="0.65"/>
+            <polyline points="202,25 197,33 202,33 198,40" fill="none" stroke="#045940" stroke-width="1.5" stroke-linejoin="round" opacity="0.72"/>
+            <g stroke="#045940" stroke-width="2.4" stroke-linecap="round" opacity="0.72">
+              <line x1="248" y1="104" x2="248" y2="122"/>
+              <line x1="239" y1="113" x2="257" y2="113"/>
+            </g>
+          </g>
+
+          <!-- 鉗口閉合中線 -->
+          <line x1="180" y1="8" x2="180" y2="58" stroke="#03422f" stroke-width="1.8"/>
+
+          <!-- LED 輔助照明光暈 -->
+          <ellipse id="m3202-fl-beam" cx="180" cy="186" rx="52" ry="18" fill="url(#pkFlBeam3202)" opacity="0" style="transition: opacity 0.2s; pointer-events:none;"/>
+
+          <!-- 3. 左側翡翠綠大扳機 (點擊張開 / 閉合鉗口) -->
+          <g id="m3202-btn-trigger" class="trigger-group">
+            <title>點擊張開 / 閉合鉗口 (最大開口 30mm)</title>
+            <path d="M 102 252 C 74 268, 48 302, 34 328 C 28 338, 35 348, 52 356 L 96 374 L 106 368 L 106 254 Z"
+                  fill="url(#pkGreenJawL3202)" stroke="#045940" stroke-width="2" stroke-linejoin="round"/>
+            <!-- 扳機側緣與壓入方向弧形箭頭 -->
+            <path d="M 46 336 C 58 344, 72 349, 86 353" fill="none" stroke="#045940" stroke-width="2.2" stroke-linecap="round" opacity="0.65"/>
+            <polygon points="88,354 81,348 80,356" fill="#045940" opacity="0.7"/>
+          </g>
+
+          <!-- 4. 主機身外殼與側邊綠色防滑肋條 (忠實還原附圖造型) -->
+          <path d="M 88 232 L 272 232 L 272 396 C 272 414, 280 426, 280 444 L 280 656 C 280 684, 256 696, 218 696 L 142 696 C 104 696, 80 684, 80 656 L 80 444 C 80 426, 88 414, 88 396 Z"
+                fill="url(#pkBodyGrad3202)" stroke="#2e3640" stroke-width="2"/>
+
+          <!-- 底部綠色橡膠護底 -->
+          <path d="M 122 690 L 238 690 L 228 698 L 132 698 Z" fill="#059669" stroke="#045940" stroke-width="1"/>
+
+          <!-- 下半部左右側 Pro'sKit 綠色防滑鋸齒條 -->
+          <g fill="#0db887" stroke="#045940" stroke-width="0.6">
+            <rect x="75" y="458" width="6" height="10" rx="2"/><rect x="75" y="472" width="6" height="10" rx="2"/>
+            <rect x="75" y="486" width="6" height="10" rx="2"/><rect x="75" y="500" width="6" height="10" rx="2"/>
+            <rect x="75" y="514" width="6" height="10" rx="2"/><rect x="75" y="528" width="6" height="10" rx="2"/>
+            <rect x="75" y="542" width="6" height="10" rx="2"/><rect x="75" y="556" width="6" height="10" rx="2"/>
+            <rect x="75" y="570" width="6" height="10" rx="2"/><rect x="75" y="584" width="6" height="10" rx="2"/>
+            <rect x="75" y="598" width="6" height="10" rx="2"/><rect x="75" y="612" width="6" height="10" rx="2"/>
+            <rect x="75" y="626" width="6" height="10" rx="2"/><rect x="75" y="640" width="6" height="10" rx="2"/>
+            <rect x="279" y="458" width="6" height="10" rx="2"/><rect x="279" y="472" width="6" height="10" rx="2"/>
+            <rect x="279" y="486" width="6" height="10" rx="2"/><rect x="279" y="500" width="6" height="10" rx="2"/>
+            <rect x="279" y="514" width="6" height="10" rx="2"/><rect x="279" y="528" width="6" height="10" rx="2"/>
+            <rect x="279" y="542" width="6" height="10" rx="2"/><rect x="279" y="556" width="6" height="10" rx="2"/>
+            <rect x="279" y="570" width="6" height="10" rx="2"/><rect x="279" y="584" width="6" height="10" rx="2"/>
+            <rect x="279" y="598" width="6" height="10" rx="2"/><rect x="279" y="612" width="6" height="10" rx="2"/>
+            <rect x="279" y="626" width="6" height="10" rx="2"/><rect x="279" y="640" width="6" height="10" rx="2"/>
+          </g>
+
+          <!-- 5. 頂部黑色寬幅護手翼緣與品牌銘牌 -->
+          <path d="M 68 214 L 96 188 L 154 186 C 166 196, 194 196, 206 186 L 264 188 L 292 214 C 296 220, 294 230, 286 236 L 270 248 C 242 238, 118 238, 90 248 L 74 236 C 66 230, 64 220, 68 214 Z"
+                fill="url(#pkCollarGrad3202)" stroke="#3f4752" stroke-width="1.5" stroke-linejoin="round"/>
+          <!-- 中央照明燈鏡頭 -->
+          <ellipse cx="180" cy="193" rx="16" ry="7.5" fill="#090c10" stroke="#475569" stroke-width="1.4"/>
+          <ellipse id="m3202-fl-lens" cx="180" cy="193" rx="8" ry="3.5" fill="#cbd5e1" opacity="0.55"/>
+
+          <!-- 品牌 LOGO 列：Pro'sKit TRUE RMS MT-3202 -->
+          <text x="118" y="227" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="900" font-style="italic" letter-spacing="0.2">Pro'sKit</text>
+          <text x="184" y="226" text-anchor="middle" fill="#cbd5e1" font-size="8.6" font-weight="700" letter-spacing="0.5">TRUE RMS</text>
+          <text x="246" y="227" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="900" letter-spacing="0.4">MT-3202</text>
+
+          <!-- 6. NCV 非接觸驗電感應條與紅燈 (右上方) -->
+          <rect x="210" y="242" width="56" height="12" rx="3" fill="#0b0e12" stroke="#374151" stroke-width="1"/>
+          <text x="226" y="251" text-anchor="middle" fill="#e2e8f0" font-size="7.4" font-weight="800" letter-spacing="0.4">NCV</text>
+          <rect id="m3202-ncv-led" class="ncv-led-rect" x="242" y="245" width="18" height="6" rx="3"/>
+
+          <!-- 7. 左側 4000 counts / CE 標誌 -->
+          <text x="102" y="286" text-anchor="middle" fill="#f8fafc" font-size="11.5" font-weight="900">4000</text>
+          <text x="102" y="297" text-anchor="middle" fill="#cbd5e1" font-size="8.2" font-weight="700">counts</text>
+          <text x="102" y="322" text-anchor="middle" fill="#f8fafc" font-size="17" font-weight="900" letter-spacing="0.6">CE</text>
+
+          <!-- 8. 旋鈕外圈溝槽與左側弧形 8 檔位標籤 (由 JS 依三角函數精準定位) -->
+          <circle cx="226" cy="334" r="47" fill="#101419" stroke="#374151" stroke-width="1.5"/>
+          <g id="m3202-dial-buttons"></g>
+
+          <!-- 旋鈕外圈翡翠綠齒輪環與本體 -->
+          <g id="m3202-knob-ring" style="cursor:pointer;">
+            <title>點擊順時針切換檔位，或使用滾輪／直接點擊左側檔位文字</title>
+            <circle cx="226" cy="334" r="41" fill="#00a878" stroke="#064e3b" stroke-width="2" stroke-dasharray="5.5 2.8"/>
+            <circle cx="226" cy="334" r="36" fill="url(#pkKnobGrad3202)" stroke="#0f172a" stroke-width="2"/>
+            <!-- 旋轉指針群組 (預設 0° 指向上方 OFF) -->
+            <g id="m3202-knob-pointer" class="rotary-dial-group">
+              <circle cx="226" cy="334" r="32" fill="transparent"/>
+              <rect x="219" y="303" width="14" height="62" rx="5.5" fill="#1f252e" stroke="#4b5563" stroke-width="1.3"/>
+              <polygon points="226,299 219.5,310 232.5,310" fill="#00e39b" stroke="#064e3b" stroke-width="0.8"/>
+            </g>
+          </g>
+
+          <!-- 9. 左下圓形翡翠綠 BL/FL 背光與照明按鍵 -->
+          <g id="m3202-btn-bl" class="meter-btn">
+            <title>短按：背光 30s；長按 1.2s：LED 輔助照明 + 背光 (鍵盤 B)</title>
+            <circle cx="112" cy="398" r="16.5" fill="url(#pkBtnGrad3202)" stroke="#045940" stroke-width="1.8"/>
+            <circle cx="108" cy="393" r="5.5" fill="#a7f3d0" opacity="0.28"/>
+            <text x="112" y="396" text-anchor="middle" fill="#042419" font-size="7.8" font-weight="900">BL</text>
+            <text x="112" y="404.5" text-anchor="middle" fill="#042419" font-size="7.8" font-weight="900">FL</text>
+          </g>
+
+          <!-- 10. 中間三顆翡翠綠矩形功能按鍵 (Hz / HOLD / FUNC) -->
+          <g id="m3202-btn-hz" class="meter-btn">
+            <title>短按：於 ACV 或 AC 電流檔切換 Hz 頻率量測 (鍵盤 Z)</title>
+            <rect x="96" y="432" width="48" height="24" rx="5" fill="url(#pkBtnGrad3202)" stroke="#045940" stroke-width="1.5"/>
+            <text x="120" y="448" text-anchor="middle" fill="#042419" font-size="10.5" font-weight="900">Hz</text>
+          </g>
+          <g id="m3202-btn-hold" class="meter-btn">
+            <title>短按：鎖定 / 解除目前讀數 (鍵盤 H)</title>
+            <rect x="156" y="432" width="48" height="24" rx="5" fill="url(#pkBtnGrad3202)" stroke="#045940" stroke-width="1.5"/>
+            <text x="180" y="448" text-anchor="middle" fill="#042419" font-size="10.2" font-weight="900">HOLD</text>
+          </g>
+          <g id="m3202-btn-func" class="meter-btn">
+            <title>短按：切換子功能 (鍵盤 F)</title>
+            <rect x="216" y="432" width="48" height="24" rx="5" fill="url(#pkBtnGrad3202)" stroke="#045940" stroke-width="1.5"/>
+            <text x="240" y="448" text-anchor="middle" fill="#042419" font-size="10.2" font-weight="900">FUNC</text>
+          </g>
+
+          <!-- 11. 下方大面積 LCD 液晶螢幕 (純原生 SVG 實作) -->
+          <rect x="96" y="482" width="168" height="100" rx="8" fill="#070a0d" stroke="#374151" stroke-width="2"/>
+          <g id="m3202-lcd-screen" class="svg-lcd off">
+            <rect class="svg-lcd-bg" x="100" y="486" width="160" height="92" rx="5"/>
+            <g class="svg-lcd-content">
+              <!-- Top annunciator row -->
+              <text id="m3202-ann-apo" class="svg-ann" x="108" y="497" font-size="7.5">⏻</text>
+              <g id="m3202-ann-auto" class="svg-ann-box">
+                <rect x="128" y="490" width="23" height="9" rx="1.5"/>
+                <text x="139.5" y="497" text-anchor="middle" font-size="6.4">AUTO</text>
+              </g>
+              <text id="m3202-ann-diode" class="svg-ann" x="172" y="497" text-anchor="middle" font-size="7.2">▸|</text>
+              <text id="m3202-ann-cont" class="svg-ann" x="205" y="497" text-anchor="middle" font-size="7.2">•)))</text>
+              <text id="m3202-ann-bat" class="svg-ann" x="252" y="497" text-anchor="end" font-size="6.6">[-+]</text>
+
+              <!-- Left mode column -->
+              <g id="m3202-ann-hold" class="svg-ann-box">
+                <rect x="107" y="514" width="10" height="10" rx="1.5"/>
+                <text x="112" y="521.5" text-anchor="middle" font-size="7">H</text>
+              </g>
+              <text id="m3202-ann-dc" class="svg-ann" x="107" y="537" font-size="7.2">DC</text>
+              <text id="m3202-ann-ac" class="svg-ann" x="107" y="551" font-size="7.2">AC</text>
+
+              <!-- Main digits + ghost 8.8.8.8 -->
+              <text id="m3202-lcd-main" x="228" y="546" text-anchor="end" fill="#0e1613" font-family="'Consolas','Courier New',monospace" font-size="31" font-weight="900" letter-spacing="-0.5">----</text>
+
+              <!-- Right flags & unit -->
+              <text id="m3202-ann-ncv" class="svg-ann" x="253" y="523" text-anchor="end" font-size="6.4">NCV</text>
+              <text id="m3202-lcd-unit" x="253" y="546" text-anchor="end" fill="#0e1613" font-family="'Consolas','Courier New',monospace" font-size="11.5" font-weight="900"></text>
+
+              <!-- Footer -->
+              <line x1="106" y1="560" x2="254" y2="560" stroke="#0e1613" stroke-opacity="0.25" stroke-width="0.8" stroke-dasharray="2.5 2"/>
+              <text id="m3202-lcd-range-info" x="107" y="571" fill="#0e1613" opacity="0.8" font-family="'Consolas','Courier New',monospace" font-size="6.8" font-weight="700">4000 counts</text>
+              <text id="m3202-lcd-timer-info" x="253" y="571" text-anchor="end" fill="#0e1613" opacity="0.8" font-family="'Consolas','Courier New',monospace" font-size="6.8" font-weight="700"></text>
+            </g>
+          </g>
+
+          <!-- 12. 底部雙測試插孔 (COM / V/Ω/°C/⊣⊢) 與 CAT II 600V 標示 -->
+          <text x="128" y="608" text-anchor="middle" fill="#f1f5f9" font-size="11" font-weight="900">COM</text>
+          <text x="232" y="608" text-anchor="middle" fill="#f1f5f9" font-size="9.5" font-weight="900">V/Ω/°C/⊣⊢</text>
+
+          <!-- 中央高壓警告三角與 CAT II 600V 接地符號 -->
+          <g transform="translate(180, 624)">
+            <polygon points="0,-9 -8.5,6 8.5,6" fill="#eab308"/>
+            <text x="0" y="4.2" text-anchor="middle" fill="#111827" font-size="9.5" font-weight="900">!</text>
+            <text x="0" y="17" text-anchor="middle" fill="#f8fafc" font-size="7.2" font-weight="800">CAT II</text>
+            <text x="0" y="25" text-anchor="middle" fill="#f8fafc" font-size="7.2" font-weight="800">600V</text>
+            <line x1="-18" y1="30" x2="18" y2="30" stroke="#e2e8f0" stroke-width="1.2"/>
+            <line x1="0" y1="30" x2="0" y2="36" stroke="#e2e8f0" stroke-width="1.2"/>
+            <line x1="-8" y1="36" x2="8" y2="36" stroke="#e2e8f0" stroke-width="1.2"/>
+            <line x1="-5" y1="39.5" x2="5" y2="39.5" stroke="#e2e8f0" stroke-width="1.2"/>
+            <line x1="-2" y1="43" x2="2" y2="43" stroke="#e2e8f0" stroke-width="1.2"/>
+          </g>
+
+          <!-- COM 黑色插孔 -->
+          <g transform="translate(128, 636)">
+            <circle cx="0" cy="0" r="19" fill="#0d1117" stroke="#475569" stroke-width="2.2"/>
+            <circle cx="0" cy="0" r="11" fill="#020406" stroke="#64748b" stroke-width="1.8"/>
+            <g id="m3202-black-plug" style="display:none;">
+              <rect x="-6.5" y="-4" width="13" height="36" rx="4" fill="#1f2937" stroke="#64748b" stroke-width="1.5"/>
+              <path d="M 0 32 L 0 76" fill="none" stroke="#111827" stroke-width="5" stroke-linecap="round"/>
+            </g>
+          </g>
+
+          <!-- V/Ω/°C/⊣⊢ 紅色插孔 -->
+          <g transform="translate(232, 636)">
+            <circle cx="0" cy="0" r="19" fill="#0d1117" stroke="#dc2626" stroke-width="2.4"/>
+            <circle cx="0" cy="0" r="11" fill="#020406" stroke="#ef4444" stroke-width="1.8"/>
+            <g id="m3202-red-plug" style="display:none;">
+              <rect x="-6.5" y="-4" width="13" height="36" rx="4" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+              <path d="M 0 32 L 0 76" fill="none" stroke="#dc2626" stroke-width="5" stroke-linecap="round"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <!-- 快速檔位切換列 -->
+      <div class="quick-dial-bar" id="m3202-quick-bar"></div>
+    </div>
+
+    <div class="key-hint">
+      <strong>操作與快捷鍵說明 (MT-3202)：</strong><br>
+      • 點擊左側綠色大扳機張開鉗口；點擊旋鈕或滾輪切換檔位。<br>
+      • <code>←</code> / <code>→</code>：轉檔；<code>F</code>：切功能；<code>Z</code>：<code>Hz</code> 測頻；<code>H</code>：<code>HOLD</code> 鎖定；<code>B</code>：<code>BL/FL</code> 背光 (長按照明)。
+    </div>
+
+    <div class="card-title" style="margin-top:14px; border-top:1px solid var(--border); padding-top:10px;">
+      <span>2. 虛擬待測訊號與環境模擬</span>
+      <button class="preset-btn" onclick="resetSimDefaults()">重設預設訊號</button>
+    </div>
+
+    <div class="sim-controls" id="sim-controls"></div>
+
+    <div class="toggle-row">
+      <button class="toggle-btn" id="btn-lowbat" onclick="toggleLowBat()">電池低壓 (≤2.4V)：OFF</button>
+      <button class="toggle-btn active" id="btn-sound" onclick="toggleSound()">蜂鳴器音效：ON</button>
+      <button class="toggle-btn" onclick="triggerApoTest()">測試自動關機 (APO)</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('tab-sim', this)">3. 實務情境與診斷</button>
+      <button class="tab-btn" onclick="switchTab('tab-spec', this)">4. 技術規格與量程</button>
+      <button class="tab-btn" onclick="switchTab('tab-safe', this)">5. 安全與離線說明</button>
+    </div>
+
+    <div id="tab-sim" class="tab-pane active">
+      <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:6px;">
+        常用實務量測範本（點擊一鍵切換檔位與待測條件）：
+      </div>
+      <div class="presets-grid">
+        <button class="preset-btn" onclick="applyScenario('ac110')">市電 AC 110V / 60Hz</button>
+        <button class="preset-btn" onclick="applyScenario('smallA')">小電流 AC 2.5A (0.001A)</button>
+        <button class="preset-btn" onclick="applyScenario('bigA')">大電流 AC 185A 配電盤</button>
+        <button class="preset-btn" onclick="applyScenario('clampHzOk')">鉗頭測頻 (12A / 60Hz)</button>
+        <button class="preset-btn" onclick="applyScenario('clampHzLow')">鉗頭測頻不足 (&lt;4A)</button>
+        <button class="preset-btn" onclick="applyScenario('twoWire')">誤夾雙線錯誤示範</button>
+        <button class="preset-btn" onclick="applyScenario('cont')">線路短路通斷 (&lt;50Ω)</button>
+        <button class="preset-btn" onclick="applyScenario('diode')">矽二極體順偏 (0.62V)</button>
+        <button class="preset-btn" onclick="applyScenario('cap')">獨立電容檔 470μF</button>
+        <button class="preset-btn" onclick="applyScenario('ncv')">NCV 非接觸驗電</button>
+        <button class="preset-btn" onclick="applyScenario('temp')">K型熱電偶 85°C</button>
+      </div>
+
+      <div class="diag-grid">
+        <div class="diag-box"><div class="k">目前量程 / 自動檔位</div><div class="v" id="diag-range">—</div></div>
+        <div class="diag-box"><div class="k">解析度 / 準確度</div><div class="v" id="diag-acc">—</div></div>
+        <div class="diag-box"><div class="k">誤差區間 (規格計算)</div><div class="v" id="diag-err">—</div></div>
+        <div class="diag-box"><div class="k">測試條件 / 頻響</div><div class="v" id="diag-imp">—</div></div>
+        <div class="diag-box"><div class="k">過載保護</div><div class="v warn" id="diag-ovp">—</div></div>
+        <div class="diag-box"><div class="k">狀態 / 警示</div><div class="v" id="diag-status">待機</div></div>
+      </div>
+
+      <div class="card-title" style="margin-bottom:6px;">
+        <span>操作與量測事件監控紀錄 (取樣約 3 次/秒)</span>
+        <button class="preset-btn" onclick="clearLog()">清除紀錄</button>
+      </div>
+      <div class="log-box" id="event-log">
+        <div class="log-info">MT-3202 系統就緒。點擊左側旋轉開關或實務情境範本開始操作。</div>
+      </div>
+    </div>
+
+    <div id="tab-spec" class="tab-pane">
+      <div id="spec-pane-mt3202">
+        <div class="spec-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>功能項目</th><th>量程</th><th>解析度</th><th>準確度</th><th>測試條件／保護備註</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>AC 電流 (True RMS)</td><td class="mono">4A</td><td class="mono">0.001A</td><td class="mono">±(3.0% rdg + 5d)</td><td>40–400Hz / 最小 0.01A</td></tr>
+              <tr><td>AC 電流 (True RMS)</td><td class="mono">40A / 400A / 600A</td><td class="mono">0.01A / 0.1A / 1A</td><td class="mono">±(2.0% rdg + 5d)</td><td>40–400Hz / 最大 600A</td></tr>
+              <tr><td>DC 電壓</td><td class="mono">400mV / 4V / 40V / 400V / 600V</td><td class="mono">0.1mV–1V</td><td class="mono">±(0.8% rdg + 5d)</td><td>最小 0.1mV / 最大 600V DC</td></tr>
+              <tr><td>AC 電壓 (True RMS)</td><td class="mono">4V / 40V / 400V / 600V</td><td class="mono">0.001V–1V</td><td class="mono">±(1.2% rdg + 5d)</td><td>最小 0.02V / 40Hz–2kHz</td></tr>
+              <tr><td>頻率 (Pass V 檔)</td><td class="mono">4Hz–40kHz</td><td class="mono">0.001Hz–0.01kHz</td><td class="mono">±(0.5% rdg + 5d)</td><td>0.5–600V；&gt;10kHz 需 &gt;8Vpp</td></tr>
+              <tr><td>頻率 (鉗頭 A 檔)</td><td class="mono">40Hz / 400Hz / 1kHz</td><td class="mono">0.1Hz / 0.1Hz / 0.001kHz</td><td class="mono">±(0.5% rdg + 5d)</td><td>4A–600A AC 電流訊號</td></tr>
+              <tr><td>電阻</td><td class="mono">400Ω–40MΩ</td><td class="mono">0.1Ω–0.01MΩ</td><td class="mono">±(1.2% rdg + 5d)</td><td>250V AC/DC 保護</td></tr>
+              <tr><td>電容 (獨立檔位)</td><td class="mono">4nF</td><td class="mono">0.001nF</td><td class="mono">±(3.0% rdg + 15d)</td><td>250V AC/DC 保護</td></tr>
+              <tr><td>電容 (獨立檔位)</td><td class="mono">40nF–4mF</td><td class="mono">0.01nF–0.001mF</td><td class="mono">±(3.0% rdg + 5d)</td><td>大電容需等待穩定</td></tr>
+              <tr><td>二極體測試</td><td class="mono">開路 ~2.3V</td><td class="mono">0.001V</td><td>正向電流約 0.5mA</td><td>正常矽二極體 0.5–0.8V</td></tr>
+              <tr><td>蜂鳴通斷測試</td><td class="mono">導通 &lt;50Ω</td><td>蜂鳴器響</td><td>250V AC/DC 保護</td><td>開路顯示 O.L</td></tr>
+              <tr><td>溫度 (K型熱電偶)</td><td class="mono">-20°C~1000°C</td><td class="mono">1°C</td><td class="mono">±(3.0% rdg + 5d)</td><td>-4°F~1832°F (1°F) / 250V 保護</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note-box">
+          <strong>MT-3202 說明書與官網查核註記：</strong>通用指標為 3 3/4 位（4000 counts，最大讀值 3999）、取樣約 3 次/秒、鉗口開口 30mm、自動關機 15 分鐘、電源 1.5V AAA×2。說明書封面圖示、英文版與繁體中文版皆標示 <strong>600V CAT II</strong>（簡中版 p.21 誤植為 CAT III），本模擬器採 <strong>CAT II 600V</strong>；另繁中版 Pass V 頻率準確度漏印「±」符號，英／簡版均為 ±(0.5% rdg + 5d)，鉗頭 1kHz 量程依英／繁版採 0.001kHz 解析度實作。
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-safe" class="tab-pane">
+      <div class="safety-list" id="safe-pane-mt3202">
+        <div class="safety-item"><strong>1. 鉗頭量測要領（僅 AC 電流）：</strong>MT-3202 僅支援<strong>交流電流</strong>量測（無 DCA 直流電流檔）。量測時須只夾住被測線路的<strong>單一導線</strong>並置於鉗頭中心；若同時夾入火線與零線（雙線），磁場互相抵銷會導致讀值接近 0A。</div>
+        <div class="safety-item"><strong>2. 真有效值（True RMS）與 VFC 差異：</strong>依寶工官網說明，MT-3202 採用真有效值量測，適用於可控矽、變頻器等非正弦交流訊號；但與 MT-3209 不同，本型號<strong>不具 VFC 低通濾波與 LoZ 低阻抗電壓功能</strong>，量測高頻雜訊或長配線虛電時需特別留意。</div>
+        <div class="safety-item"><strong>3. 頻率（Hz）量測門檻：</strong>於 <code>V (ACV)</code> 檔按 <code>Hz</code> 測頻時，輸入需達 0.5V–600V AC（超過 10kHz 時振幅須 &gt;8Vpp）；於 <code>4/40A</code> 或 <code>400/600A</code> 檔按 <code>Hz</code> 測頻時，交流電流須 <strong>≥4A</strong> 方可正確顯示。</div>
+        <div class="safety-item"><strong>4. NCV 非接觸驗電限制：</strong>偵測門檻 ≥90V AC，但受絕緣厚度與插座設計影響，即使無警報亦可能帶電，不可單憑 NCV 判定斷電安全。</div>
+        <div class="safety-item"><strong>5. 安全額定值與更換電池：</strong>最大輸入 600V AC/DC（CAT II 600V），超過 30V AC RMS、42V 峰值或 60V DC 具觸電風險；出現低電量圖示（≤2.4V）或開啟電池蓋前，務必先移除錶筆。</div>
+        <div class="safety-item" style="border-color: var(--accent);">
+          <strong>6. 單檔離線使用方式（Windows / Android / iPhone）：</strong><br>
+          • <strong>Windows 電腦：</strong>雙擊本 HTML 檔，以 Edge / Chrome / Firefox 開啟即可離線使用（支援鍵盤 <code>←/→</code>、<code>F</code>、<code>Z</code>、<code>H</code>、<code>B</code>）。<br>
+          • <strong>Android 手機 / 平板：</strong>傳至手機後選擇以「Chrome」開啟即可完整觸控與發聲（首次點擊畫面後啟用音效）。<br>
+          • <strong>iPhone / iPad：</strong>儲存到「檔案」App；若系統預覽器限制互動，請改用免費 App（如 Documents by Readdle 或 HTML Viewer）開啟即可離線完整操作。
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== 0. AUDIO & LOG ====================
+let soundOn = true;
+let audioCtx = null;
+
+function unlockAudioOnce() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  } catch (e) {}
+}
+window.addEventListener('touchstart', unlockAudioOnce, { once: true, passive: true });
+window.addEventListener('touchend', unlockAudioOnce, { once: true, passive: true });
+window.addEventListener('mousedown', unlockAudioOnce, { once: true, passive: true });
+window.addEventListener('click', unlockAudioOnce, { once: true, passive: true });
+
+function beep(freq = 2400, durMs = 70, vol = 0.06) {
+  if (!soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'square';
+    osc.frequency.value = freq;
+    gain.gain.value = vol;
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    setTimeout(() => { osc.stop(); }, durMs);
+  } catch (e) {}
+}
+
+function logEvent(type, msg) {
+  const box = document.getElementById('event-log');
+  const div = document.createElement('div');
+  div.className = `log-${type}`;
+  const ts = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+  div.textContent = `[${ts}][3202] ${msg}`;
+  box.appendChild(div);
+  while (box.children.length > 100) box.removeChild(box.firstChild);
+  box.scrollTop = box.scrollHeight;
+}
+function clearLog() { document.getElementById('event-log').innerHTML = ''; }
+
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  btn.classList.add('active');
+}
+
+function formatOhm(v) {
+  if (v >= 1e6) return (v/1e6).toFixed(2) + ' MΩ';
+  if (v >= 1e3) return (v/1e3).toFixed(2) + ' kΩ';
+  return v.toFixed(1) + ' Ω';
+}
+function formatCap(uf, fixed3 = true) {
+  if (uf >= 1000) return (uf/1000).toFixed(fixed3 ? 3 : 2) + ' mF';
+  if (uf >= 1) return uf.toFixed(2) + ' μF';
+  return (uf*1000).toFixed(1) + ' nF';
+}
+
+function setupHoldButton(id, onShort, onLong, holdMs = 1200) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  let timer = null, longFired = false, active = false;
+  const start = (e) => {
+    if (e.type === 'touchstart') e.preventDefault();
+    if (active) return;
+    active = true; longFired = false; el.classList.add('pressed');
+    timer = setTimeout(() => { longFired = true; onLong(); }, holdMs);
+  };
+  const end = () => {
+    if (!active) return;
+    active = false; clearTimeout(timer); el.classList.remove('pressed');
+    if (!longFired) onShort();
+  };
+  el.addEventListener('mousedown', start);
+  el.addEventListener('mouseup', end);
+  el.addEventListener('mouseleave', () => { if (active) { active = false; clearTimeout(timer); el.classList.remove('pressed'); } });
+  el.addEventListener('touchstart', start, { passive: false });
+  el.addEventListener('touchend', end);
+  el.addEventListener('touchcancel', () => { if (active) { active = false; clearTimeout(timer); el.classList.remove('pressed'); } });
+}
+
+// ==================== 1. MODEL DEFINITION & STATE ====================
+const DIAL_3202 = [
+  { id: 'OFF',  label: 'OFF',       sub: '',      angle:    0, lx: 226, ly: 274, anchor: 'middle', teal: false, isTop: true,  quick: 'OFF' },
+  { id: 'NCV',  label: 'NCV',       sub: '',      angle:  -28, lx: 196, ly: 277, anchor: 'end',    teal: true,  quick: 'NCV' },
+  { id: '600A', label: '400/600A~', sub: '',      angle:  -54, lx: 178, ly: 298, anchor: 'end',    teal: false, quick: '400/600A' },
+  { id: '40A',  label: '4/40A~',    sub: '',      angle:  -80, lx: 168, ly: 322, anchor: 'end',    teal: false, quick: '4/40A' },
+  { id: 'V',    label: 'V',         sub: 'DC/AC', angle: -106, lx: 168, ly: 350, anchor: 'end',    teal: true,  quick: 'V ~⎓' },
+  { id: 'RES',  label: 'Ω/▸|/•)))', sub: '',      angle: -132, lx: 180, ly: 377, anchor: 'end',    teal: false, quick: 'Ω/▸|/通' },
+  { id: 'CAP',  label: '⊣⊢',        sub: '',      angle: -156, lx: 198, ly: 394, anchor: 'end',    teal: true,  quick: '⊣⊢ 電容' },
+  { id: 'TEMP', label: '°C/°F',     sub: '',      angle: -180, lx: 226, ly: 401, anchor: 'middle', teal: false, isBot: true, quick: '°C/°F' }
+];
+
+const state = {
+  dialIdx: 4, subMode: 'ACV', hzMode: false, hold: false, holdSnap: null,
+  backlightOn: false, flashlightOn: false, blCountdown: 0,
+  lowBat: false, apoSleep: false, apoSeconds: 900, jawOpen: false,
+  sig: {
+    curAmp: 12.5, curFreq: 60, clampCfg: 'single',
+    vType: 'AC', volt: 110.0, vFreq: 60,
+    resVal: 1200, resOpen: false, diodeDrop: 0.62, diodeRev: false,
+    capUf: 47.0, tempC: 25, ncvVolt: 110, ncvDistCm: 1.5
+  }
+};
+
+const states = { mt3202: state };
+
+function isOff() {
+  return DIAL_3202[state.dialIdx].id === 'OFF';
+}
+
+// ==================== 2. BUILD UNIFIED SVG DIAL LABELS & QUICK BAR ====================
+function buildSvgDial() {
+  const group = document.getElementById('m3202-dial-buttons');
+  const cx = 226, cy = 334, rDot = 50;
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  group.innerHTML = '';
+  DIAL_3202.forEach((d, i) => {
+    const rad = (d.angle - 90) * Math.PI / 180;
+    const dx = cx + rDot * Math.cos(rad);
+    const dy = cy + rDot * Math.sin(rad);
+
+    const g = document.createElementNS(SVG_NS, 'g');
+    g.setAttribute('class', 'dial-label-group');
+    g.setAttribute('data-idx', String(i));
+    g.addEventListener('click', () => setDial(i));
+
+    const pill = document.createElementNS(SVG_NS, 'rect');
+    pill.setAttribute('class', 'dial-pill');
+    const pw = d.isTop || d.isBot ? 38 : (d.label.length > 6 ? 56 : (d.label.length > 4 ? 46 : 38));
+    const ph = d.sub ? 22 : 16;
+    const px = d.isTop || d.isBot ? d.lx - pw / 2 : d.lx - pw + 4;
+    const py = d.isTop ? d.ly - 12 : (d.isBot ? d.ly - 7 : d.ly - ph / 2 - 1);
+    pill.setAttribute('x', px.toFixed(1));
+    pill.setAttribute('y', py.toFixed(1));
+    pill.setAttribute('width', String(pw));
+    pill.setAttribute('height', String(ph));
+    pill.setAttribute('rx', '4');
+    g.appendChild(pill);
+
+    const txt = document.createElementNS(SVG_NS, 'text');
+    txt.setAttribute('x', String(d.lx));
+    txt.setAttribute('y', d.isTop ? String(d.ly - 1) : (d.isBot ? String(d.ly + 4) : (d.sub ? String(d.ly - 1) : String(d.ly + 2.5))));
+    txt.setAttribute('text-anchor', d.anchor);
+    txt.setAttribute('fill', d.teal ? '#2ee0aa' : '#f1f5f9');
+    txt.setAttribute('font-size', d.label.length > 6 ? '7.6' : '8.4');
+    txt.setAttribute('font-weight', '900');
+    txt.textContent = d.label;
+    g.appendChild(txt);
+
+    if (d.sub) {
+      const subTxt = document.createElementNS(SVG_NS, 'text');
+      subTxt.setAttribute('x', String(d.lx));
+      subTxt.setAttribute('y', String(d.ly + 8.5));
+      subTxt.setAttribute('text-anchor', d.anchor);
+      subTxt.setAttribute('fill', d.teal ? '#6ee7b7' : '#94a3b8');
+      subTxt.setAttribute('font-size', '7.2');
+      subTxt.setAttribute('font-weight', '800');
+      subTxt.textContent = d.sub;
+      g.appendChild(subTxt);
+    }
+
+    const dot = document.createElementNS(SVG_NS, 'circle');
+    dot.setAttribute('class', 'dial-dot' + (d.teal ? ' teal' : ''));
+    dot.setAttribute('cx', dx.toFixed(1));
+    dot.setAttribute('cy', dy.toFixed(1));
+    dot.setAttribute('r', '2.7');
+    g.appendChild(dot);
+
+    group.appendChild(g);
+  });
+
+  const qbar = document.getElementById('m3202-quick-bar');
+  qbar.innerHTML = DIAL_3202.map((d, i) => `
+    <button class="quick-dial-btn ${d.id === 'OFF' ? 'off-btn' : ''}" data-idx="${i}" onclick="setDial(${i})">${d.quick}</button>
+  `).join('');
+
+  const knobRing = document.getElementById('m3202-knob-ring');
+  knobRing.addEventListener('click', () => setDial(state.dialIdx + 1));
+  knobRing.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const dir = e.deltaY > 0 ? 1 : -1;
+    setDial(state.dialIdx + dir);
+  }, { passive: false });
+}
+
+// ==================== 3. DIAL & BUTTON HANDLERS ====================
+function touchActivity() {
+  state.apoSeconds = 900;
+  if (state.apoSleep) {
+    state.apoSleep = false;
+    beep(2000, 60);
+    logEvent('info', '已由自動關機 (APO) 休眠狀態喚醒。');
+  }
+}
+
+function setDial(idx) {
+  const next = (idx + DIAL_3202.length) % DIAL_3202.length;
+  state.dialIdx = next;
+  const pos = DIAL_3202[next];
+  state.hzMode = false;
+  state.hold = false;
+  state.holdSnap = null;
+  state.apoSleep = false;
+  state.apoSeconds = 900;
+
+  if (pos.id === 'OFF') {
+    state.backlightOn = false;
+    state.flashlightOn = false;
+    state.blCountdown = 0;
+    state.subMode = '';
+    logEvent('sw', '旋轉開關切至 OFF（關機）。');
+  } else {
+    beep(2400, 45);
+    if (pos.id === '40A' || pos.id === '600A') state.subMode = 'ACA';
+    else if (pos.id === 'V') state.subMode = 'DCV';
+    else if (pos.id === 'RES') state.subMode = 'RES';
+    else if (pos.id === 'CAP') state.subMode = 'CAP';
+    else if (pos.id === 'TEMP') state.subMode = 'C';
+    else state.subMode = pos.id;
+    logEvent('sw', `旋轉開關切至 ${pos.label}${pos.sub ? '（'+pos.sub+'）' : ''}，預設模式：${state.subMode}`);
+  }
+  updateDialUI();
+  buildSimControls();
+  updateDisplay();
+}
+
+function updateDialUI() {
+  const pos = DIAL_3202[state.dialIdx];
+  document.getElementById('m3202-knob-pointer').style.transform = `rotate(${pos.angle}deg)`;
+  document.querySelectorAll('#m3202-dial-buttons .dial-label-group').forEach(g => {
+    g.classList.toggle('active', Number(g.getAttribute('data-idx')) === state.dialIdx);
+  });
+  document.querySelectorAll('#m3202-quick-bar .quick-dial-btn').forEach(btn => {
+    btn.classList.toggle('active', Number(btn.getAttribute('data-idx')) === state.dialIdx);
+  });
+
+  const usesLeads = ['V', 'RES', 'CAP', 'TEMP'].includes(pos.id);
+  const redPlug = document.getElementById('m3202-red-plug');
+  const blkPlug = document.getElementById('m3202-black-plug');
+  if (redPlug) redPlug.style.display = usesLeads ? 'block' : 'none';
+  if (blkPlug) blkPlug.style.display = usesLeads ? 'block' : 'none';
+}
+
+function handleFuncShort() {
+  if (isOff()) return;
+  touchActivity();
+  const pos = DIAL_3202[state.dialIdx].id;
+  state.hzMode = false;
+
+  if (pos === 'V') {
+    state.subMode = state.subMode === 'DCV' ? 'ACV' : 'DCV';
+    logEvent('key', `按 FUNC：切換為 ${state.subMode}`);
+  } else if (pos === 'RES') {
+    const order = ['RES', 'DIODE', 'CONT'];
+    state.subMode = order[(order.indexOf(state.subMode) + 1) % order.length];
+    logEvent('key', `按 FUNC：切換為 ${state.subMode}`);
+  } else if (pos === 'TEMP') {
+    state.subMode = state.subMode === 'C' ? 'F' : 'C';
+    logEvent('key', `按 FUNC：切換為 °${state.subMode}`);
+  } else {
+    return;
+  }
+  beep(2600, 40);
+  buildSimControls();
+  updateDisplay();
+}
+
+function handleHz() {
+  if (isOff()) return;
+  touchActivity();
+  if (state.subMode === 'ACV' || state.subMode === 'ACA') {
+    state.hzMode = !state.hzMode;
+    beep(2500, 50);
+    logEvent('key', `按 Hz：${state.hzMode ? '進入 Hz 頻率量測模式' : '返回一般量測模式'}`);
+  } else {
+    logEvent('info', '提示：Hz 按鍵僅於 ACV 或 AC 電流（4/40A、400/600A）模式下作用。');
+  }
+  updateDisplay();
+}
+
+function handleHold() {
+  if (isOff()) return;
+  touchActivity();
+  state.hold = !state.hold;
+  if (!state.hold) state.holdSnap = null;
+  beep(2300, 45);
+  logEvent('key', `按 HOLD：讀數保持 ${state.hold ? '開啟 (H)' : '解除'}`);
+  updateDisplay();
+}
+
+function handleBlShort() {
+  if (isOff()) return;
+  touchActivity();
+  if (state.backlightOn || state.flashlightOn) {
+    state.backlightOn = false; state.flashlightOn = false; state.blCountdown = 0;
+    logEvent('key', '短按 BL/FL：關閉背光與輔助照明。');
+  } else {
+    state.backlightOn = true; state.blCountdown = 30;
+    logEvent('key', '短按 BL/FL：開啟背光（30 秒自動關閉）。');
+  }
+  beep(2600, 35);
+  updateDisplay();
+}
+
+function handleBlLong() {
+  if (isOff()) return;
+  touchActivity();
+  state.backlightOn = true; state.flashlightOn = true; state.blCountdown = 30;
+  beep(2100, 80);
+  logEvent('key', '長按 BL/FL (1.2s)：同時開啟輔助照明 LED 與背光（30 秒自動關閉）。');
+  updateDisplay();
+}
+
+function bindHardwareButtons() {
+  setupHoldButton('m3202-btn-bl', handleBlShort, handleBlLong, 1200);
+  document.getElementById('m3202-btn-func').addEventListener('click', handleFuncShort);
+  document.getElementById('m3202-btn-hz').addEventListener('click', handleHz);
+  document.getElementById('m3202-btn-hold').addEventListener('click', handleHold);
+  document.getElementById('m3202-btn-trigger').addEventListener('click', () => {
+    state.jawOpen = !state.jawOpen;
+    document.getElementById('m3202-svg').classList.toggle('jaw-open', state.jawOpen);
+    document.getElementById('m3202-btn-trigger').classList.toggle('open', state.jawOpen);
+    logEvent('info', `鉗頭扳機：鉗口${state.jawOpen ? '張開 (30mm)' : '閉合'}`);
+  });
+}
+
+// Keyboard shortcuts
+const keyState = { bTimer: null, bLong: false };
+window.addEventListener('keydown', (e) => {
+  if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+  const k = e.key.toLowerCase();
+  if (k === 'arrowleft') { e.preventDefault(); setDial(state.dialIdx - 1); }
+  else if (k === 'arrowright') { e.preventDefault(); setDial(state.dialIdx + 1); }
+  else if (k === 'h' && !e.repeat) handleHold();
+  else if (k === 'z' && !e.repeat) handleHz();
+  else if ((k === 'f' || k === 'enter') && !e.repeat) handleFuncShort();
+  else if (k === 'b' && !e.repeat) {
+    keyState.bLong = false;
+    keyState.bTimer = setTimeout(() => { keyState.bLong = true; handleBlLong(); }, 1000);
+  }
+});
+window.addEventListener('keyup', (e) => {
+  const k = e.key.toLowerCase();
+  if (k === 'b' && keyState.bTimer) {
+    clearTimeout(keyState.bTimer); keyState.bTimer = null;
+    if (!keyState.bLong) handleBlShort();
+  }
+});
+
+// ==================== 4. SIGNAL SIMULATOR CONTROLS ====================
+function buildSimControls() {
+  const wrap = document.getElementById('sim-controls');
+  const s = state.sig;
+  const pos = DIAL_3202[state.dialIdx].id;
+
+  if (pos === 'OFF') {
+    wrap.innerHTML = `<div class="ctrl-item full" style="color:var(--text-muted); font-size:0.8rem;">目前為關機狀態，請先將旋轉開關切至任一量測檔位或點擊右側「實務情境範本」。</div>`;
+    return;
+  }
+
+  if (pos === 'NCV') {
+    wrap.innerHTML = `
+      <div class="ctrl-item">
+        <label><span>待測導線交流電壓</span><span class="val-lbl" id="lbl-ncvv">${s.ncvVolt} V AC</span></label>
+        <input type="range" min="0" max="240" step="5" value="${s.ncvVolt}" oninput="state.sig.ncvVolt=+this.value; document.getElementById('lbl-ncvv').textContent=this.value+' V AC'; updateDisplay();">
+      </div>
+      <div class="ctrl-item">
+        <label><span>感應區距離導線</span><span class="val-lbl" id="lbl-ncvd">${s.ncvDistCm.toFixed(1)} cm</span></label>
+        <input type="range" min="0" max="10" step="0.5" value="${s.ncvDistCm}" oninput="state.sig.ncvDistCm=+this.value; document.getElementById('lbl-ncvd').textContent=(+this.value).toFixed(1)+' cm'; updateDisplay();">
+      </div>`;
+    return;
+  }
+
+  if (pos === '40A' || pos === '600A') {
+    const maxA = pos === '40A' ? 50 : 650;
+    const stepA = pos === '40A' ? 0.05 : 1;
+    wrap.innerHTML = `
+      <div class="ctrl-item full">
+        <label><span>鉗頭夾線方式（MT-3202 僅測 AC 交流電流）</span></label>
+        <select onchange="state.sig.clampCfg=this.value; updateDisplay();">
+          <option value="single" ${s.clampCfg==='single'?'selected':''}>單一導線置中（正確）</option>
+          <option value="double" ${s.clampCfg==='double'?'selected':''}>同時夾火線+零線（磁場抵銷錯誤）</option>
+          <option value="none" ${s.clampCfg==='none'?'selected':''}>未夾導線</option>
+        </select>
+      </div>
+      <div class="ctrl-item">
+        <label><span>交流電流大小 (A)</span><span class="val-lbl" id="lbl-cura">${s.curAmp} A</span></label>
+        <input type="range" min="0" max="${maxA}" step="${stepA}" value="${Math.min(s.curAmp, maxA)}" oninput="state.sig.curAmp=+this.value; document.getElementById('lbl-cura').textContent=this.value+' A'; updateDisplay();">
+      </div>
+      <div class="ctrl-item">
+        <label><span>交流頻率 (Hz，鉗頭測頻需 ≥4A)</span><span class="val-lbl" id="lbl-curf">${s.curFreq} Hz</span></label>
+        <input type="range" min="10" max="1100" step="5" value="${s.curFreq}" oninput="state.sig.curFreq=+this.value; document.getElementById('lbl-curf').textContent=this.value+' Hz'; updateDisplay();">
+      </div>`;
+    return;
+  }
+
+  if (pos === 'V') {
+    wrap.innerHTML = `
+      <div class="ctrl-item">
+        <label><span>待測電壓類型</span></label>
+        <select onchange="state.sig.vType=this.value; updateDisplay();">
+          <option value="AC" ${s.vType==='AC'?'selected':''}>AC 交流電壓 (True RMS)</option>
+          <option value="DC" ${s.vType==='DC'?'selected':''}>DC 直流電壓</option>
+        </select>
+      </div>
+      <div class="ctrl-item">
+        <label><span>電壓數值</span><span class="val-lbl" id="lbl-volt">${s.volt} V</span></label>
+        <input type="range" min="-650" max="650" step="0.5" value="${s.volt}" oninput="state.sig.volt=+this.value; document.getElementById('lbl-volt').textContent=this.value+' V'; updateDisplay();">
+      </div>
+      <div class="ctrl-item full">
+        <label><span>訊號頻率 (Pass V 檔：0.5V–600V，&gt;10kHz 需 &gt;8Vpp)</span><span class="val-lbl" id="lbl-vf">${s.vFreq>=1000?(s.vFreq/1000).toFixed(1)+' kHz':s.vFreq+' Hz'}</span></label>
+        <input type="range" min="1" max="45000" step="10" value="${s.vFreq}" oninput="state.sig.vFreq=+this.value; document.getElementById('lbl-vf').textContent=this.value>=1000?(this.value/1000).toFixed(1)+' kHz':this.value+' Hz'; updateDisplay();">
+      </div>`;
+    return;
+  }
+
+  if (pos === 'RES') {
+    if (state.subMode === 'RES' || state.subMode === 'CONT') {
+      const logVal = Math.log10(Math.max(0.5, s.resVal));
+      wrap.innerHTML = `
+        <div class="ctrl-item full">
+          <label><span>待測電阻 (對數滑桿)</span><span class="val-lbl" id="lbl-res">${s.resOpen ? '開路 (∞)' : formatOhm(s.resVal)}</span></label>
+          <input type="range" min="0" max="7.7" step="0.05" value="${logVal.toFixed(2)}" oninput="state.sig.resOpen=false; state.sig.resVal=Math.pow(10, +this.value); document.getElementById('lbl-res').textContent=formatOhm(state.sig.resVal); updateDisplay();">
+        </div>
+        <div class="ctrl-item"><button class="toggle-btn ${s.resOpen?'active':''}" onclick="state.sig.resOpen=!state.sig.resOpen; buildSimControls(); updateDisplay();">開路狀態 (O.L)：${s.resOpen?'ON':'OFF'}</button></div>
+        <div class="ctrl-item"><button class="toggle-btn" onclick="state.sig.resOpen=false; state.sig.resVal=1.5; buildSimControls(); updateDisplay();">設為導通短路 (1.5Ω)</button></div>`;
+    } else if (state.subMode === 'DIODE') {
+      wrap.innerHTML = `
+        <div class="ctrl-item">
+          <label><span>二極體正向壓降 (V)</span><span class="val-lbl" id="lbl-dio">${s.diodeDrop.toFixed(2)} V</span></label>
+          <input type="range" min="0.1" max="2.2" step="0.02" value="${s.diodeDrop}" oninput="state.sig.diodeDrop=+this.value; document.getElementById('lbl-dio').textContent=(+this.value).toFixed(2)+' V'; updateDisplay();">
+        </div>
+        <div class="ctrl-item">
+          <label><span>錶筆極性方向</span></label>
+          <select onchange="state.sig.diodeRev=(this.value==='rev'); updateDisplay();">
+            <option value="fwd" ${!s.diodeRev?'selected':''}>正向偏壓（紅→陽極）</option>
+            <option value="rev" ${s.diodeRev?'selected':''}>反向偏壓（顯示 O.L）</option>
+          </select>
+        </div>`;
+    }
+    return;
+  }
+
+  if (pos === 'CAP') {
+    const capLog = Math.log10(Math.max(0.001, s.capUf));
+    wrap.innerHTML = `
+      <div class="ctrl-item full">
+        <label><span>待測電容 (對數滑桿: 1nF ~ 5mF，量程上限 4mF)</span><span class="val-lbl" id="lbl-cap">${formatCap(s.capUf, true)}</span></label>
+        <input type="range" min="-3" max="3.7" step="0.04" value="${capLog.toFixed(2)}" oninput="state.sig.capUf=Math.pow(10, +this.value); document.getElementById('lbl-cap').textContent=formatCap(state.sig.capUf, true); updateDisplay();">
+      </div>`;
+    return;
+  }
+
+  if (pos === 'TEMP') {
+    wrap.innerHTML = `
+      <div class="ctrl-item full">
+        <label><span>K 型熱電偶量測溫度</span><span class="val-lbl" id="lbl-tmp">${s.tempC} °C / ${(s.tempC*9/5+32).toFixed(0)} °F</span></label>
+        <input type="range" min="-30" max="1050" step="1" value="${s.tempC}" oninput="state.sig.tempC=+this.value; document.getElementById('lbl-tmp').textContent=this.value+' °C / '+(this.value*9/5+32).toFixed(0)+' °F'; updateDisplay();">
+      </div>`;
+  }
+}
+
+// ==================== 5. MEASUREMENT PHYSICS ENGINE ====================
+function compute3202() {
+  const st = states.mt3202;
+  const pos = DIAL_3202[st.dialIdx].id;
+  const s = st.sig;
+  const res = {
+    text: '----', unit: '', dc: false, ac: false, auto: true,
+    ncv: false, diode: false, cont: false,
+    range: '—', acc: '—', err: '—', imp: '—', ovp: '—',
+    status: '正常量測', statusCls: '', beepCont: false, ncvAlarm: false
+  };
+  if (pos === 'OFF' || st.apoSleep) {
+    res.status = st.apoSleep ? '自動關機休眠 (按任意鍵喚醒)' : '關機';
+    res.auto = false; return res;
+  }
+  document.getElementById('m3202-wire-main').setAttribute('opacity', (pos==='40A'||pos==='600A'||pos==='NCV') && s.clampCfg!=='none' ? '0.95' : '0.18');
+  document.getElementById('m3202-wire-second').setAttribute('opacity', (pos==='40A'||pos==='600A') && s.clampCfg==='double' ? '0.95' : '0');
+
+  if (pos === 'NCV') {
+    res.auto = false; res.ncv = true;
+    const detected = s.ncvVolt >= 90 && s.ncvDistCm <= 4.5;
+    res.text = detected ? 'EF' : '----'; res.range = '≥90V AC'; res.acc = '非接觸感應';
+    res.err = '依絕緣厚度而異'; res.imp = '感應區'; res.ovp = '無接觸';
+    res.ncvAlarm = detected;
+    res.status = detected ? '偵測到交流電壓 (≥90V)' : '未偵測到強電場';
+    res.statusCls = detected ? 'danger' : ''; return res;
+  }
+  if (pos === '40A' || pos === '600A') {
+    res.ac = true; res.imp = '鉗口 30mm / 40–400Hz'; res.ovp = '600A AC 上限';
+    const raw = s.clampCfg === 'single' ? Math.abs(s.curAmp) : (s.clampCfg === 'double' ? 0.02 : 0);
+    if (st.hzMode) {
+      res.acc = '±(0.5% + 5d)'; res.imp = '鉗頭測頻 4A–600A';
+      if (raw < 4) { res.text = '0'; res.unit = 'Hz'; res.range = '40Hz–1kHz'; res.status = '訊號 < 4A AC (鉗頭測頻門檻)'; res.statusCls = 'warn'; }
+      else if (s.curFreq > 1000) { res.text = 'O.L'; res.unit = 'kHz'; res.range = '1kHz'; res.status = '超出 1kHz 量程'; res.statusCls = 'danger'; }
+      else if (s.curFreq <= 40) { res.range = '40Hz'; res.unit = 'Hz'; res.text = s.curFreq.toFixed(1); res.err = `±${(s.curFreq * 0.005 + 0.5).toFixed(1)} Hz`; }
+      else if (s.curFreq <= 400) { res.range = '400Hz'; res.unit = 'Hz'; res.text = s.curFreq.toFixed(1); res.err = `±${(s.curFreq * 0.005 + 0.5).toFixed(1)} Hz`; }
+      else { const khz = s.curFreq / 1000; res.range = '1kHz'; res.unit = 'kHz'; res.text = khz.toFixed(3); res.err = `±${(khz * 0.005 + 0.005).toFixed(3)} kHz`; }
+      return res;
+    }
+    res.unit = 'A';
+    const dispA = raw < 0.01 ? 0 : raw;
+    if (pos === '40A') {
+      if (dispA > 40) { res.text = 'O.L'; res.range = '40A'; res.acc = '±(2.0% + 5d)'; res.status = '超量程 (>40A)，請切至 400/600A'; res.statusCls = 'danger'; }
+      else if (dispA <= 4) { res.range = '4A'; res.text = dispA.toFixed(3); res.acc = '±(3.0% + 5d)'; res.err = `±${(dispA * 0.03 + 0.005).toFixed(3)} A`; }
+      else { res.range = '40A'; res.text = dispA.toFixed(2); res.acc = '±(2.0% + 5d)'; res.err = `±${(dispA * 0.02 + 0.05).toFixed(2)} A`; }
+    } else {
+      if (dispA > 600) { res.text = 'O.L'; res.range = '600A'; res.acc = '±(2.0% + 5d)'; res.status = '超量程 (>600A)'; res.statusCls = 'danger'; }
+      else if (dispA <= 400) { res.range = '400A'; res.text = dispA.toFixed(1); res.acc = '±(2.0% + 5d)'; res.err = `±${(dispA * 0.02 + 0.5).toFixed(1)} A`; }
+      else { res.range = '600A'; res.text = Math.round(dispA).toString(); res.acc = '±(2.0% + 5d)'; res.err = `±${(dispA * 0.02 + 5).toFixed(0)} A`; }
+    }
+    if (s.clampCfg === 'double') { res.status = '警告：誤夾雙線，磁場抵銷！'; res.statusCls = 'danger'; }
+    else if (raw > 0 && raw < 0.01) { res.status = '低於最小輸入電流 0.01A'; res.statusCls = 'warn'; }
+    return res;
+  }
+  if (pos === 'V') {
+    res.ovp = '600V AC/DC';
+    if (st.hzMode && st.subMode === 'ACV') {
+      res.ac = true; res.acc = '±(0.5% + 5d)';
+      const vRms = Math.abs(s.volt), vPp = vRms * 2 * Math.SQRT2;
+      res.imp = '0.5–600V AC (>10kHz >8Vpp)';
+      if (s.vType !== 'AC' || vRms < 0.5) { res.text = '0'; res.unit = 'Hz'; res.range = '4Hz–40kHz'; res.status = '訊號 < 0.5V AC (V檔測頻門檻)'; res.statusCls = 'warn'; }
+      else if (s.vFreq > 10000 && vPp <= 8) { res.text = '0'; res.unit = 'kHz'; res.range = '40kHz'; res.status = `振幅僅 ${vPp.toFixed(1)}Vpp (超過 10kHz 需 >8Vpp)`; res.statusCls = 'warn'; }
+      else if (s.vFreq > 40000) { res.text = 'O.L'; res.unit = 'kHz'; res.range = '40kHz'; res.status = '超出 40kHz 量程'; res.statusCls = 'danger'; }
+      else if (s.vFreq <= 4) { res.range = '4Hz'; res.unit = 'Hz'; res.text = s.vFreq.toFixed(3); res.err = `±${(s.vFreq * 0.005 + 0.005).toFixed(3)} Hz`; }
+      else if (s.vFreq <= 40) { res.range = '40Hz'; res.unit = 'Hz'; res.text = s.vFreq.toFixed(2); res.err = `±${(s.vFreq * 0.005 + 0.05).toFixed(2)} Hz`; }
+      else if (s.vFreq <= 400) { res.range = '400Hz'; res.unit = 'Hz'; res.text = s.vFreq.toFixed(1); res.err = `±${(s.vFreq * 0.005 + 0.5).toFixed(1)} Hz`; }
+      else if (s.vFreq <= 4000) { const k = s.vFreq / 1000; res.range = '4kHz'; res.unit = 'kHz'; res.text = k.toFixed(3); res.err = `±${(k * 0.005 + 0.005).toFixed(3)} kHz`; }
+      else { const k = s.vFreq / 1000; res.range = '40kHz'; res.unit = 'kHz'; res.text = k.toFixed(2); res.err = `±${(k * 0.005 + 0.05).toFixed(2)} kHz`; }
+      return res;
+    }
+    if (st.subMode === 'DCV') {
+      res.dc = true; res.imp = '最小 0.1mV DC'; res.acc = '±(0.8% + 5d)';
+      const vVal = s.vType === 'DC' ? s.volt : 0, av = Math.abs(vVal);
+      if (av > 600) { res.text = vVal<0?'-O.L':'O.L'; res.unit='V'; res.range='600V'; res.status='超過 600V 上限！'; res.statusCls='danger'; }
+      else if (av <= 0.4) { res.range='400mV'; res.unit='mV'; res.text=(vVal*1000).toFixed(1); res.err=`±${(av*1000*0.008+0.5).toFixed(1)} mV`; }
+      else if (av <= 4) { res.range='4V'; res.unit='V'; res.text=vVal.toFixed(3); res.err=`±${(av*0.008+0.005).toFixed(3)} V`; }
+      else if (av <= 40) { res.range='40V'; res.unit='V'; res.text=vVal.toFixed(2); res.err=`±${(av*0.008+0.05).toFixed(2)} V`; }
+      else if (av <= 400) { res.range='400V'; res.unit='V'; res.text=vVal.toFixed(1); res.err=`±${(av*0.008+0.5).toFixed(1)} V`; }
+      else { res.range='600V'; res.unit='V'; res.text=Math.round(vVal).toString(); res.err=`±${(av*0.008+5).toFixed(0)} V`; }
+    } else {
+      res.ac = true; res.imp = '40Hz–2kHz True RMS'; res.acc = '±(1.2% + 5d)';
+      let vVal = s.vType === 'AC' ? Math.abs(s.volt) : 0;
+      if (vVal > 0 && vVal < 0.02) { vVal = 0; res.status = '低於最小輸入電壓 0.02V AC'; res.statusCls = 'warn'; }
+      if (vVal > 600) { res.text='O.L'; res.unit='V'; res.range='600V'; res.status='超過 600V 上限！'; res.statusCls='danger'; }
+      else if (vVal <= 4) { res.range='4V'; res.unit='V'; res.text=vVal.toFixed(3); res.err=`±${(vVal*0.012+0.005).toFixed(3)} V`; }
+      else if (vVal <= 40) { res.range='40V'; res.unit='V'; res.text=vVal.toFixed(2); res.err=`±${(vVal*0.012+0.05).toFixed(2)} V`; }
+      else if (vVal <= 400) { res.range='400V'; res.unit='V'; res.text=vVal.toFixed(1); res.err=`±${(vVal*0.012+0.5).toFixed(1)} V`; }
+      else { res.range='600V'; res.unit='V'; res.text=Math.round(vVal).toString(); res.err=`±${(vVal*0.012+5).toFixed(0)} V`; }
+    }
+    return res;
+  }
+  if (pos === 'RES') {
+    res.ovp = '250V AC/DC';
+    if (st.subMode === 'RES') {
+      res.imp = '電阻檔'; res.acc = '±(1.2% + 5d)';
+      if (s.resOpen || s.resVal > 40e6) { res.text = 'O.L'; res.unit = 'MΩ'; res.range = '40MΩ'; res.status = '開路或超量程 (>40MΩ)'; }
+      else if (s.resVal <= 400) { res.range='400Ω'; res.unit='Ω'; res.text=s.resVal.toFixed(1); res.err=`±${(s.resVal*0.012+0.5).toFixed(1)} Ω`; }
+      else if (s.resVal <= 4e3) { res.range='4kΩ'; res.unit='kΩ'; res.text=(s.resVal/1e3).toFixed(3); res.err=`±${(s.resVal/1e3*0.012+0.005).toFixed(3)} kΩ`; }
+      else if (s.resVal <= 40e3) { res.range='40kΩ'; res.unit='kΩ'; res.text=(s.resVal/1e3).toFixed(2); res.err=`±${(s.resVal/1e3*0.012+0.05).toFixed(2)} kΩ`; }
+      else if (s.resVal <= 400e3) { res.range='400kΩ'; res.unit='kΩ'; res.text=(s.resVal/1e3).toFixed(1); res.err=`±${(s.resVal/1e3*0.012+0.5).toFixed(1)} kΩ`; }
+      else if (s.resVal <= 4e6) { res.range='4MΩ'; res.unit='MΩ'; res.text=(s.resVal/1e6).toFixed(3); res.err=`±${(s.resVal/1e6*0.012+0.005).toFixed(3)} MΩ`; }
+      else { res.range='40MΩ'; res.unit='MΩ'; res.text=(s.resVal/1e6).toFixed(2); res.err=`±${(s.resVal/1e6*0.012+0.05).toFixed(2)} MΩ`; }
+      return res;
+    }
+    if (st.subMode === 'CONT') {
+      res.cont = true; res.range = '導通 <50Ω'; res.unit = 'Ω'; res.imp = '蜂鳴通斷'; res.acc = '<50Ω 鳴響';
+      if (s.resOpen || s.resVal > 400) { res.text = 'O.L'; res.status = '斷路（開路）'; }
+      else {
+        res.text = s.resVal.toFixed(1);
+        if (s.resVal < 50) { res.beepCont = true; res.status = '導通！蜂鳴器連續鳴響'; }
+        else { res.status = '阻值 ≥50Ω（未觸發蜂鳴）'; }
+      }
+      return res;
+    }
+    if (st.subMode === 'DIODE') {
+      res.diode = true; res.unit = 'V'; res.range = '開路 ~2.3V'; res.imp = '0.5mA 正向'; res.acc = '壓降近似值';
+      if (s.diodeRev) { res.text = 'O.L'; res.status = '反向偏壓（截止）'; }
+      else { res.text = s.diodeDrop.toFixed(3); res.status = (s.diodeDrop >= 0.5 && s.diodeDrop <= 0.8) ? '正常矽二極體正向壓降' : '非典型矽二極體壓降'; }
+      return res;
+    }
+  }
+  if (pos === 'CAP') {
+    res.ovp = '250V AC/DC'; res.imp = '獨立電容檔';
+    const u = s.capUf;
+    if (u > 4000) { res.text='O.L'; res.unit='mF'; res.range='4mF'; res.acc='±(3.0% + 5d)'; res.status='超過 4mF 上限'; res.statusCls='danger'; }
+    else if (u <= 0.004) { res.range='4nF'; res.unit='nF'; res.text=(u*1000).toFixed(3); res.acc='±(3.0% + 15d)'; res.err=`±${(u*1000*0.03+0.015).toFixed(3)} nF`; }
+    else if (u <= 0.04) { res.range='40nF'; res.unit='nF'; res.text=(u*1000).toFixed(2); res.acc='±(3.0% + 5d)'; res.err=`±${(u*1000*0.03+0.05).toFixed(2)} nF`; }
+    else if (u <= 0.4) { res.range='400nF'; res.unit='nF'; res.text=(u*1000).toFixed(1); res.acc='±(3.0% + 5d)'; res.err=`±${(u*1000*0.03+0.5).toFixed(1)} nF`; }
+    else if (u <= 4) { res.range='4μF'; res.unit='μF'; res.text=u.toFixed(3); res.acc='±(3.0% + 5d)'; res.err=`±${(u*0.03+0.005).toFixed(3)} μF`; }
+    else if (u <= 40) { res.range='40μF'; res.unit='μF'; res.text=u.toFixed(2); res.acc='±(3.0% + 5d)'; res.err=`±${(u*0.03+0.05).toFixed(2)} μF`; }
+    else if (u <= 400) { res.range='400μF'; res.unit='μF'; res.text=u.toFixed(1); res.acc='±(3.0% + 5d)'; res.err=`±${(u*0.03+0.5).toFixed(1)} μF`; }
+    else { res.range='4mF'; res.unit='mF'; res.text=(u/1000).toFixed(3); res.acc='±(3.0% + 5d)'; res.err=`±${(u/1000*0.03+0.005).toFixed(3)} mF`; }
+    return res;
+  }
+  if (pos === 'TEMP') {
+    res.auto = false; res.imp = 'K型熱電偶'; res.ovp = '250V AC/DC'; res.acc = '±(3.0% + 5d)';
+    if (s.tempC < -20 || s.tempC > 1000) {
+      res.text = s.tempC < -20 ? '-O.L' : 'O.L'; res.unit = st.subMode === 'C' ? '°C' : '°F';
+      res.range = st.subMode === 'C' ? '-20~1000°C' : '-4~1832°F'; res.status = '超出量測範圍'; res.statusCls = 'danger';
+    } else if (st.subMode === 'C') {
+      res.unit = '°C'; res.range = '-20~1000°C'; res.text = String(Math.round(s.tempC)); res.err = `±${(Math.abs(s.tempC)*0.03+5).toFixed(1)} °C`;
+    } else {
+      const tf = s.tempC * 9 / 5 + 32;
+      res.unit = '°F'; res.range = '-4~1832°F'; res.text = String(Math.round(tf)); res.err = `±${(Math.abs(tf)*0.03+5).toFixed(1)} °F`;
+    }
+    return res;
+  }
+  return res;
+}
+
+// ==================== 6. DISPLAY RENDERING ====================
+let lastBeepTick = 0;
+function updateDisplay() {
+  const pos = DIAL_3202[state.dialIdx];
+  const screen = document.getElementById('m3202-lcd-screen');
+  const m = state.hold && state.holdSnap ? state.holdSnap : compute3202();
+  if (state.hold && !state.holdSnap) state.holdSnap = m;
+
+  const offState = pos.id === 'OFF' || state.apoSleep;
+  screen.classList.toggle('off', offState);
+  screen.classList.toggle('backlight', !offState && state.backlightOn);
+
+  const flBeam = document.getElementById('m3202-fl-beam');
+  const flLens = document.getElementById('m3202-fl-lens');
+  if (flBeam) flBeam.setAttribute('opacity', (!offState && state.flashlightOn) ? '1' : '0');
+  if (flLens) {
+    flLens.setAttribute('fill', (!offState && state.flashlightOn) ? '#fef08a' : '#cbd5e1');
+    flLens.setAttribute('opacity', (!offState && state.flashlightOn) ? '1' : '0.55');
+  }
+
+  document.getElementById('state-indicator').textContent = state.apoSleep
+    ? '狀態：APO 自動關機休眠'
+    : `檔位：${pos.label}${state.subMode && state.subMode!==pos.id ? ' ['+state.subMode+']' : ''}${state.hzMode?' [Hz]':''}`;
+
+  document.getElementById('m3202-ann-apo').classList.toggle('on', !offState);
+  document.getElementById('m3202-ann-auto').classList.toggle('on', !offState && m.auto);
+  document.getElementById('m3202-ann-diode').classList.toggle('on', !offState && m.diode);
+  document.getElementById('m3202-ann-cont').classList.toggle('on', !offState && m.cont);
+  document.getElementById('m3202-ann-bat').classList.toggle('on', !offState && state.lowBat);
+  document.getElementById('m3202-ann-hold').classList.toggle('on', !offState && state.hold);
+  document.getElementById('m3202-ann-dc').classList.toggle('on', !offState && m.dc);
+  document.getElementById('m3202-ann-ac').classList.toggle('on', !offState && m.ac);
+  document.getElementById('m3202-ann-ncv').classList.toggle('on', !offState && m.ncv);
+
+  document.getElementById('m3202-lcd-main').textContent = m.text;
+  document.getElementById('m3202-lcd-unit').textContent = m.unit;
+  document.getElementById('m3202-lcd-range-info').textContent = offState ? '' : `Range: ${m.range}`;
+  document.getElementById('m3202-lcd-timer-info').textContent = !offState && state.blCountdown > 0 ? `BL: ${Math.ceil(state.blCountdown)}s` : '';
+
+  const ncvLed = document.getElementById('m3202-ncv-led');
+  ncvLed.classList.toggle('blink', !offState && m.ncvAlarm);
+  ncvLed.classList.toggle('on', !offState && m.ncvAlarm);
+
+  document.getElementById('diag-range').textContent = m.range;
+  document.getElementById('diag-acc').textContent = m.acc;
+  document.getElementById('diag-err').textContent = m.err;
+  document.getElementById('diag-imp').textContent = m.imp;
+  document.getElementById('diag-ovp').textContent = m.ovp;
+  const stEl = document.getElementById('diag-status');
+  stEl.textContent = m.status;
+  stEl.className = 'v ' + (m.statusCls || '');
+
+  const now = Date.now();
+  if (!offState && (m.beepCont || m.ncvAlarm) && now - lastBeepTick > 360) {
+    lastBeepTick = now;
+    beep(m.ncvAlarm ? 2900 : 2100, m.ncvAlarm ? 90 : 180, 0.045);
+  }
+}
+
+// ==================== 7. TOGGLES & SCENARIOS ====================
+function toggleLowBat() {
+  state.lowBat = !state.lowBat;
+  const btn = document.getElementById('btn-lowbat');
+  btn.textContent = `電池低壓 (≤2.4V)：${state.lowBat ? 'ON' : 'OFF'}`;
+  btn.classList.toggle('warn-on', state.lowBat);
+  logEvent('warn', `電池電壓模擬：${state.lowBat ? '≤2.4V（LCD 顯示低電量圖示）' : '正常 (>2.4V)'}`);
+  updateDisplay();
+}
+
+function toggleSound() {
+  soundOn = !soundOn;
+  const btn = document.getElementById('btn-sound');
+  btn.textContent = `蜂鳴器音效：${soundOn ? 'ON' : 'OFF'}`;
+  btn.classList.toggle('active', soundOn);
+}
+
+function triggerApoTest() {
+  if (isOff()) return;
+  beep(2600, 60); setTimeout(()=>beep(2600,60), 120); setTimeout(()=>beep(2600,60), 240);
+  state.apoSleep = true; state.backlightOn = false; state.flashlightOn = false;
+  logEvent('warn', '觸發 APO 自動關機（嘀嘀嘀提示後休眠），按任意鍵可喚醒。');
+  updateDisplay();
+}
+
+function resetSimDefaults() {
+  state.sig = {
+    curAmp: 12.5, curFreq: 60, clampCfg: 'single',
+    vType: 'AC', volt: 110.0, vFreq: 60,
+    resVal: 1200, resOpen: false, diodeDrop: 0.62, diodeRev: false,
+    capUf: 47.0, tempC: 25, ncvVolt: 110, ncvDistCm: 1.5
+  };
+  buildSimControls();
+  updateDisplay();
+  logEvent('info', '已重設虛擬待測訊號為預設值。');
+}
+
+function applyScenario(name) {
+  state.hold = false; state.holdSnap = null;
+  if (name === 'ac110') { state.sig.vType='AC'; state.sig.volt=110.2; state.sig.vFreq=60; setDial(4); state.subMode='ACV'; logEvent('info', '情境：市電 AC 110.2V / 60Hz 量測（可按 Z 鍵切換 Hz 測頻）。'); }
+  else if (name === 'smallA') { state.sig.curAmp=2.5; state.sig.curFreq=60; state.sig.clampCfg='single'; setDial(3); state.subMode='ACA'; logEvent('info', '情境：小電流 AC 2.5A 負載，自動切至 4A 量程（0.001A 高解析度）。'); }
+  else if (name === 'bigA') { state.sig.curAmp=185.0; state.sig.curFreq=60; state.sig.clampCfg='single'; setDial(2); state.subMode='ACA'; logEvent('info', '情境：配電盤 AC 185A 大電流（400/600A 檔，自動切 400A 量程）。'); }
+  else if (name === 'clampHzOk') { state.sig.curAmp=12.0; state.sig.curFreq=60; state.sig.clampCfg='single'; setDial(3); state.subMode='ACA'; state.hzMode=true; logEvent('info', '情境：鉗頭測頻示範（12A ≥ 4A 門檻），正常顯示 60.0 Hz。'); }
+  else if (name === 'clampHzLow') { state.sig.curAmp=2.5; state.sig.curFreq=60; state.sig.clampCfg='single'; setDial(3); state.subMode='ACA'; state.hzMode=true; logEvent('warn', '情境：鉗頭測頻電流僅 2.5A（低於 4A 門檻），讀值顯示 0 Hz。'); }
+  else if (name === 'twoWire') { state.sig.curAmp=25.0; state.sig.clampCfg='double'; setDial(3); state.subMode='ACA'; logEvent('err', '情境：誤將火線與零線同時夾入鉗口，磁場互相抵銷導致讀值異常偏低！'); }
+  else if (name === 'cont') { state.sig.resOpen=false; state.sig.resVal=1.5; setDial(5); state.subMode='CONT'; logEvent('info', '情境：線路導通測試（1.5Ω < 50Ω），蜂鳴器持續鳴響。'); }
+  else if (name === 'diode') { state.sig.diodeDrop=0.62; state.sig.diodeRev=false; setDial(5); state.subMode='DIODE'; logEvent('info', '情境：正常矽二極體正向壓降量測（0.62V，測試電流 0.5mA / ~2.3V）。'); }
+  else if (name === 'cap') { state.sig.capUf=470; setDial(6); logEvent('info', '情境：獨立電容檔（⊣⊢）量測 470μF 電解電容，自動切至 4mF 量程。'); }
+  else if (name === 'ncv') { state.sig.ncvVolt=110; state.sig.ncvDistCm=1.0; setDial(1); logEvent('warn', '情境：NCV 靠近 110V AC 導線，紅燈閃爍且蜂鳴器警報。'); }
+  else if (name === 'temp') { state.sig.tempC=85; setDial(7); state.subMode='C'; logEvent('info', '情境：K 型熱電偶接觸 85°C 散熱片（按 F 鍵可切換 °F）。'); }
+  buildSimControls();
+  updateDisplay();
+}
+
+// ==================== 8. INIT & 3Hz SAMPLING LOOP ====================
+buildSvgDial();
+bindHardwareButtons();
+updateDialUI();
+buildSimControls();
+updateDisplay();
+
+let prevTick = Date.now();
+setInterval(() => {
+  const now = Date.now();
+  const dt = (now - prevTick) / 1000;
+  prevTick = now;
+
+  if (!isOff() && !state.apoSleep) {
+    if (state.blCountdown > 0) {
+      state.blCountdown -= dt;
+      if (state.blCountdown <= 0) {
+        state.blCountdown = 0; state.backlightOn = false; state.flashlightOn = false;
+        logEvent('info', '背光 / 輔助照明已達 30 秒自動關閉。');
+      }
+    }
+    state.apoSeconds -= dt;
+    if (state.apoSeconds <= 0) {
+      state.apoSleep = true; state.backlightOn = false; state.flashlightOn = false;
+      logEvent('warn', '閒置超過 15 分鐘，已自動關機 (APO)。');
+    }
+  }
+  updateDisplay();
+}, 333);
+</script>
+</body>
+</html>
